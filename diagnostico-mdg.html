@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico MDG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  /* Grace Academy: verde de carvalho (Is 61.3), ouro discreto, papel frio. Layout: coluna única de leitura, etapas com barra de progresso */
+  --paper:#F3F5F1; --surface:#FFFFFF; --ink:#18221D; --muted:#5B6A62; --line:#D9E0DA;
+  --accent:#2E5B45; --accent-ink:#FFFFFF; --gold:#A97B22; --soft:#E6EEE8;
+  --hi:#B4472F; --mid:#C08A1E; --lo:#3E7D5B;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111814; --surface:#18211C; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2C3832;
+    --accent:#7FBF9C; --accent-ink:#0F1612; --gold:#D9AE57; --soft:#1F2C25;
+    --hi:#E2826B; --mid:#E0B154; --lo:#7FBF9C; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111814; --surface:#18211C; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2C3832;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --gold:#D9AE57; --soft:#1F2C25;
+  --hi:#E2826B; --mid:#E0B154; --lo:#7FBF9C; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.brand{font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 clamp(28px,5vw,40px)/1.12 var(--display);margin:0;text-wrap:balance}
+h2{font:600 24px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 19px/1.25 var(--display);margin:0}
+p{margin:0;max-width:65ch}
+.lead{color:var(--muted);font-size:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.note{font-size:15px;color:var(--muted)}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+button{font:600 16px/1 var(--body);border-radius:8px;padding:12px 18px;cursor:pointer;border:1px solid var(--accent)}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steplabel{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q .t{font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);text-align:center;line-height:1.15}
+.scale label b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.scale input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scale input:checked+label b{color:var(--accent-ink)}
+.scale input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.missing .t{color:var(--hi)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:10px;align-items:center;font-size:15px}
+.bar .track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pill{display:inline-block;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:20px;border:1px solid currentColor}
+.res{border-left:4px solid var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dt{font-weight:600;color:var(--muted)}
+dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip label{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:20px;cursor:pointer;font-size:15px}
+.chip input:checked+label{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip input:focus-visible+label{outline:3px solid var(--gold)}
+.hidden{display:none!important}
+@media (max-width:480px){
+  .scale label span{display:none}
+  .bar{grid-template-columns:1fr 44px}
+  .bar .track{grid-column:1/-1;order:3}
+  dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#sum{min-height:150px;font-size:15px}
+input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">Grace Academy · Temporada 1</div>
+    <h1>Diagnóstico MDG</h1>
+    <p class="lead" style="color:var(--ink);font-weight:600">Mentalidade da Graça</p>
+    <p class="lead">Descubra onde a sua identidade está travada hoje. São 28 afirmações e leva cerca de 6 minutos.</p>
+  </header>
+
+  <section id="intro" class="card">
+    <h2>Antes de começar</h2>
+    <p>Responda pensando em como você vive hoje, e não em como gostaria de viver ou em como acha que deveria responder. Ninguém além de você vê as respostas.</p>
+    <p class="note">Este diagnóstico não é um teste psicológico nem um rótulo. É um espelho para a sua jornada na Grace Academy: ele aponta onde Deus quer trabalhar primeiro.</p>
+    <label class="field" for="nome">Seu nome
+      <input type="text" id="nome" autocomplete="given-name" placeholder="Como você quer ser chamado">
+    </label>
+    <label class="field" for="email">Seu e-mail
+      <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="Para receber o seu resultado">
+    </label>
+    <p class="note">O resultado, com a data, vai para o seu e-mail e para o Isaac, que acompanha a turma. Assim, quando você refizer, poderá comparar.</p>
+    <div class="row"><span></span><button class="primary" id="start">Começar o diagnóstico</button></div>
+  </section>
+
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="row"><span class="steplabel" id="steplabel"></span><span class="steplabel" id="countlabel"></span></div>
+    <div class="progress"><span id="prog" style="width:0"></span></div>
+    <div id="qs"></div>
+    <p class="note hidden" id="warn">Responda todas as afirmações desta etapa para continuar.</p>
+    <div class="row">
+      <button class="ghost" id="back">Voltar</button>
+      <button class="primary" id="next">Próxima etapa</button>
+    </div>
+  </section>
+
+  <section id="result" class="hidden" style="display:flex;flex-direction:column;gap:22px"></section>
+</main>
+
+<script>
+
+const ENDPOINT="";
+function hoje(){return new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}
+function hist(tool,nome,email,scores){
+  let prev=null;try{const k="ga_"+tool+"_"+(email||nome||"anon").toLowerCase();prev=JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify({data:hoje(),scores}));}catch(e){}
+  return prev;
+}
+function enviar(payload,el){
+  if(!ENDPOINT||!payload.email){el.textContent=payload.email?"":"Você não informou e-mail. Copie o resumo abaixo para guardar o seu resultado.";return;}
+  el.textContent="Enviando o resultado para o seu e-mail...";
+  fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+   .then(()=>{el.textContent="Pronto. Enviamos o resultado para "+payload.email+". Confira também a caixa de spam.";})
+   .catch(()=>{el.textContent="Não conseguimos enviar o e-mail agora. Copie o resumo abaixo e mande para o Isaac.";});
+}
+function cmpHTML(prev,scores){
+  if(!prev)return "";
+  return '<div class="card"><h3>Comparação com '+prev.data+'</h3><div class="bars">'+Object.keys(scores).map(n=>{const a=prev.scores[n],b=scores[n];if(a==null)return "";const d=b-a;
+   return '<div class="bar"><span>'+n+'</span><span class="note">'+a+'% → <strong style="color:var(--ink)">'+b+'%</strong></span><span class="v" style="color:'+(d===0?"var(--muted)":"var(--ink)")+'">'+(d>0?"+":"")+d+'</span></div>';}).join("")+'</div></div>';
+}
+const SCALE=["Nunca","Raramente","Às vezes","Com frequência","Quase sempre"];
+const D=[
+ {id:"ind",nome:"Indignidade",sub:"O véu de pecador",enc:"Encontro 1",
+  q:["Quando algo muito bom acontece comigo, sinto que não mereço.",
+     "Ainda me vejo mais como pecador do que como filho justificado.",
+     "Tenho dificuldade de receber elogios, presentes ou ajuda sem sentir que preciso retribuir.",
+     "Quando oro, sinto que primeiro preciso me provar digno."],
+  sinal:"Você sabe que Deus é bom, mas tem dificuldade de receber o que Ele dá. Recua diante de bênçãos, honra e oportunidades porque, no fundo, acha que não merece.",
+  mentira:"\"Sou um pecador indigno. Não mereço coisas boas.\"",
+  verdade:"Em Cristo você foi declarado justo (2 Coríntios 5.21). Pecar e ser definido pelo pecado não são a mesma coisa. Deus chamou Gideão de \"homem valente\" quando ele ainda estava escondido (Juízes 6.12).",
+  pratica:"Toda vez que pensar \"não mereço\", responda em voz alta: \"Eu recebo o que Deus decidiu me dar, não o que o meu desempenho comprou\"."},
+ {id:"orf",nome:"Mentalidade de órfão",sub:"Viver para provar valor",enc:"Encontro 2",
+  q:["Sinto que preciso provar o meu valor pelo que faço ou produzo.",
+     "Comparo a minha vida com a de outras pessoas e saio me sentindo atrás.",
+     "O medo de que falte (dinheiro, oportunidade, afeto) guia as minhas decisões.",
+     "Tenho dificuldade de descansar sem sentir culpa."],
+  sinal:"Você trabalha, serve e até ora como quem precisa conquistar um lugar. Vive em comparação, com medo de faltar e com dificuldade de descansar.",
+  mentira:"\"Se eu parar de provar, vou perder o meu lugar.\"",
+  verdade:"Você não recebeu espírito de escravidão, mas de adoção (Romanos 8.15). O Pai afirmou o Filho antes de qualquer milagre (Mateus 3.17). Filho trabalha a partir da identidade, não para conquistá-la.",
+  pratica:"Escreva a sua declaração de identidade começando por \"Eu sou\" e leia em voz alta todas as manhãs."},
+ {id:"rej",nome:"Rejeição",sub:"A síndrome de Saul",enc:"Encontro 3",
+  q:["Fico desconfiado das intenções das pessoas, mesmo sem motivo claro.",
+     "Quando alguém próximo cresce ou se destaca, sinto ciúme ou ameaça.",
+     "Evito me expor ou pedir algo com medo de ouvir um não.",
+     "Faço muito para agradar as pessoas e não ser deixado de lado."],
+  sinal:"Uma ferida antiga de \"não fui escolhido\" ainda interpreta o presente. Ela aparece como ciúme, desconfiança, necessidade de agradar ou medo de se expor.",
+  mentira:"\"Eu não sou desejado. Cedo ou tarde vão me trocar.\"",
+  verdade:"Saul tinha medo de Davi porque se sentia rejeitado (1 Samuel 18.12). Em Cristo você foi escolhido e aceito no Amado (Efésios 1.4-6). O sucesso do outro não tira o seu lugar.",
+  pratica:"Escreva de 3 a 5 momentos de rejeição da sua história e, ao lado de cada um, a conclusão que você tirou sobre si mesmo e a verdade que a substitui."},
+ {id:"des",nome:"Desvalorização",sub:"Valor pelo status",enc:"Encontro 3",
+  q:["A minha autoestima sobe e desce conforme os meus resultados.",
+     "Já exagerei ou escondi coisas sobre mim para não ficar por baixo.",
+     "Sinto vergonha de onde vim, da minha família ou da minha condição.",
+     "A opinião dos outros sobre mim pesa mais do que deveria."],
+  sinal:"O seu valor parece depender do que você tem, faz ou do que pensam de você. Por isso ele sobe e desce o tempo todo.",
+  mentira:"\"Eu valho o que eu tenho, o que eu faço e o que pensam de mim.\"",
+  verdade:"\"Vocês valem mais do que muitos pardais\" (Mateus 10.31). O seu valor foi definido pelo preço que o Pai pagou, não pelo mercado.",
+  pratica:"Identifique quem tem sido a sua régua. Nesta semana, toda vez que se comparar, agradeça a Deus por uma coisa que Ele confiou a você."},
+ {id:"cul",nome:"Culpa e vergonha",sub:"Viver escondido",enc:"Encontro 3",
+  q:["Erros do passado ainda voltam à minha mente e me acusam.",
+     "Mesmo depois de pedir perdão a Deus, continuo me sentindo condenado.",
+     "Quando erro, a minha reação é me esconder e me afastar de Deus e das pessoas.",
+     "Sinto que, se as pessoas me conhecessem de verdade, não me aceitariam."],
+  sinal:"A culpa diz \"eu fiz algo errado\". A vergonha diz \"eu sou errado\". Você tende a se esconder, como Adão depois da queda, e a pagar uma dívida que já foi paga.",
+  mentira:"\"Eu sou errado. Se me virem de verdade, vão me deixar.\"",
+  verdade:"\"Agora já não há condenação para os que estão em Cristo Jesus\" (Romanos 8.1). O pai do filho pródigo correu, abraçou e devolveu a roupa, o anel e as sandálias (Lucas 15.20-22).",
+  pratica:"Escreva uma carta de entrega a Deus nomeando a vergonha que ainda carrega. Leia Lucas 15 e anote o que o pai faz."},
+ {id:"teto",nome:"Teto interno",sub:"Autossabotagem",enc:"Encontro 4",
+  q:["Começo projetos com empolgação e abandono no meio.",
+     "Quando as coisas começam a dar certo, algo em mim recua ou sabota.",
+     "Penso coisas como \"isso não é para mim\" ou \"quem sou eu para isso\".",
+     "Adio decisões importantes mesmo sabendo o que preciso fazer."],
+  sinal:"Você até ultrapassa o próprio limite às vezes, mas não sustenta. Procrastina, abandona no meio ou recua quando começa a dar certo.",
+  mentira:"\"Gente como eu não chega lá. Isso não é para mim.\"",
+  verdade:"Davi tomou a fortaleza que zombava dele (2 Samuel 5.6-7). A mente é transformada pela renovação diária (Romanos 12.2), e não por um momento de decisão.",
+  pratica:"Dê um passo de 15 minutos por dia naquilo que vem adiando e anote a frase interna que aparece antes de você querer desistir."},
+ {id:"pas",nome:"Preso ao passado",sub:"Bagagens e vitimismo",enc:"Encontro 4",
+  q:["Quando falo de mim, conto mais o que me aconteceu do que o que Deus está fazendo.",
+     "Sinto que as circunstâncias ou as pessoas são as principais culpadas pela minha situação.",
+     "Tenho dificuldade de imaginar o meu futuro diferente do meu passado.",
+     "Me acostumei com situações que deveriam ser provisórias."],
+  sinal:"A sua história virou o seu discurso, e o discurso virou identidade. O provisório se tornou permanente.",
+  mentira:"\"Isso é o que aconteceu comigo, então é isso que eu sou.\"",
+  verdade:"Jesus perguntou ao paralítico de Betesda: \"Você quer ser curado?\", e ele respondeu com a história dele (João 5.6-7). \"Se alguém está em Cristo, é nova criatura\" (2 Coríntios 5.17).",
+  pratica:"Reescreva a sua apresentação pessoal em 3 frases, contando o que Deus está fazendo em você e não só o que aconteceu com você."}
+];
+// ordem intercalada: cada etapa traz uma afirmação de cada área
+const STEPS=[0,1,2,3].map(k=>D.map((d,i)=>({d:i,k})));
+const ans={}; let step=0;
+const $=s=>document.querySelector(s);
+function key(it){return D[it.d].id+it.k}
+function render(){
+  const items=STEPS[step];
+  $("#steplabel").textContent="Etapa "+(step+1)+" de "+STEPS.length;
+  const done=Object.keys(ans).length;
+  $("#countlabel").textContent=done+" de 28 respondidas";
+  $("#prog").style.width=(done/28*100)+"%";
+  $("#qs").innerHTML=items.map((it,n)=>{
+    const k=key(it), num=step*7+n+1;
+    return '<fieldset class="q" id="f_'+k+'" style="border:0;margin:0;min-width:0"><legend class="t" style="padding:0;margin-bottom:10px">'+num+'. '+D[it.d].q[it.k]+'</legend><div class="scale">'+
+      SCALE.map((s,v)=>'<div><input type="radio" name="'+k+'" id="'+k+'_'+(v+1)+'" value="'+(v+1)+'"'+(ans[k]==v+1?' checked':'')+'><label for="'+k+'_'+(v+1)+'"><b>'+(v+1)+'</b><span>'+s+'</span></label></div>').join("")+
+      '</div></fieldset>';
+  }).join("");
+  $("#qs").querySelectorAll("input").forEach(r=>r.addEventListener("change",e=>{ans[e.target.name]=+e.target.value;e.target.closest(".q").classList.remove("missing");
+    const d=Object.keys(ans).length;$("#countlabel").textContent=d+" de 28 respondidas";$("#prog").style.width=(d/28*100)+"%";}));
+  $("#back").style.visibility=step?"visible":"hidden";
+  $("#next").textContent=step==STEPS.length-1?"Ver meu resultado":"Próxima etapa";
+  $("#warn").classList.add("hidden");
+}
+$("#start").onclick=()=>{$("#intro").classList.add("hidden");$("#quiz").classList.remove("hidden");render();$("#quiz").scrollIntoView({behavior:"smooth"});};
+$("#back").onclick=()=>{step--;render();};
+$("#next").onclick=()=>{
+  const miss=STEPS[step].filter(it=>!ans[key(it)]);
+  if(miss.length){miss.forEach(it=>$("#f_"+key(it)).classList.add("missing"));$("#warn").classList.remove("hidden");$("#f_"+key(miss[0])).scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(step<STEPS.length-1){step++;render();$("#quiz").scrollIntoView({behavior:"smooth"});}
+  else showResult();
+};
+function scores(){
+  return D.map(d=>{const s=[0,1,2,3].reduce((a,k)=>a+ans[d.id+k],0);return {d,pct:Math.round((s-4)/16*100)};}).sort((a,b)=>b.pct-a.pct);
+}
+function level(p){return p>=60?{t:"Trava",c:"var(--hi)"}:p>=35?{t:"Atenção",c:"var(--mid)"}:{t:"Livre",c:"var(--lo)"};}
+function showResult(){
+  const nome=($("#nome").value||"").trim();
+  const sc=scores();
+  let top=sc.filter(x=>x.pct>=35).slice(0,3);
+  if(!top.length) top=sc.slice(0,1);
+  const email=($("#email").value||"").trim();
+  const so=Object.fromEntries(sc.map(x=>[x.d.nome,x.pct]));
+  const prev=hist("mdg",nome,email,so), data=hoje();
+  const r=$("#result");
+  r.innerHTML=
+   '<div class="card"><h2>'+(nome?nome+", aqui":"Aqui")+' está o seu mapa</h2>'+
+   '<p>Quanto maior a barra, mais essa área tem limitado a forma como você vive a sua identidade em Cristo hoje.</p>'+
+   '<div class="bars">'+sc.map(x=>{const l=level(x.pct);return '<div class="bar"><span><strong>'+x.d.nome+'</strong><br><span class="note">'+x.d.sub+'</span></span><div class="track"><div class="fill" style="width:'+Math.max(x.pct,3)+'%;background:'+l.c+'"></div></div><span class="v">'+x.pct+'%</span></div>';}).join("")+'</div>'+
+   '<p class="note">Livre: até 34% · Atenção: de 35% a 59% · Trava: 60% ou mais · Feito em '+data+'</p></div>'+
+   cmpHTML(prev,so)+
+   '<h2>'+(top.length>1?"As suas travas principais":"O ponto para começar")+'</h2>'+
+   top.map((x,i)=>{const l=level(x.pct);return '<div class="card res" style="border-left-color:'+l.c+'"><div class="row"><h3>'+(i+1)+'. '+x.d.nome+'</h3><span class="pill" style="color:'+l.c+'">'+l.t+' · '+x.pct+'%</span></div>'+
+     '<p>'+x.d.sinal+'</p><dl><dt>A mentira</dt><dd>'+x.d.mentira+'</dd><dt>A verdade</dt><dd>'+x.d.verdade+'</dd><dt>Prática</dt><dd>'+x.d.pratica+'</dd><dt>Onde tratamos</dt><dd>'+x.d.enc+' da temporada</dd></dl></div>';}).join("")+
+   '<div class="card"><h3>O seu resultado</h3><p class="note" id="envio" role="status"></p><p>Se quiser, copie o resumo e compartilhe com o grupo.</p>'+
+   '<div class="row"><button class="primary" id="copy">Copiar resumo</button><span class="note" id="copied" role="status"></span></div>'+
+   '<textarea id="sum" readonly aria-label="Resumo do resultado"></textarea>'+
+   '<div class="row"><span></span><button class="ghost" id="redo">Refazer o diagnóstico</button></div></div>';
+  const txt="Diagnóstico MDG (Mentalidade da Graça) · Grace Academy\n"+(nome?"Nome: "+nome+"\n":"")+"Data: "+data+"\n"+
+    "Travas principais: "+top.map(x=>x.d.nome+" ("+x.pct+"%)").join(", ")+"\n\nMapa completo:\n"+sc.map(x=>"- "+x.d.nome+": "+x.pct+"% ("+level(x.pct).t+")").join("\n");
+  $("#sum").value=txt;
+  enviar({ferramenta:"Diagnóstico MDG",nome,email,data,principais:top.map(x=>x.d.nome+" ("+x.pct+"%)").join(", "),scores:so,resumo:txt},$("#envio"));
+  $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("#copied").textContent="Resumo copiado.";}catch(e){$("#sum").select();$("#copied").textContent="Selecionei o texto abaixo. Copie com Ctrl+C ou segurando o dedo.";}};
+  $("#redo").onclick=()=>{for(const k in ans)delete ans[k];step=0;r.classList.add("hidden");$("#intro").classList.remove("hidden");scrollTo({top:0,behavior:"smooth"});};
+  $("#quiz").classList.add("hidden");r.classList.remove("hidden");scrollTo({top:0,behavior:"smooth"});
+}
+window.__test={D,ans,scores,showResult};
+</script>
+</body>
+</html>

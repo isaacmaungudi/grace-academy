@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa do Seu Lugar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  /* Grace Academy: verde de carvalho (Is 61.3), ouro discreto, papel frio. Layout: coluna única de leitura, etapas com barra de progresso */
+  --paper:#F3F5F1; --surface:#FFFFFF; --ink:#18221D; --muted:#5B6A62; --line:#D9E0DA;
+  --accent:#2E5B45; --accent-ink:#FFFFFF; --gold:#A97B22; --soft:#E6EEE8;
+  --hi:#B4472F; --mid:#C08A1E; --lo:#3E7D5B;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111814; --surface:#18211C; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2C3832;
+    --accent:#7FBF9C; --accent-ink:#0F1612; --gold:#D9AE57; --soft:#1F2C25;
+    --hi:#E2826B; --mid:#E0B154; --lo:#7FBF9C; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111814; --surface:#18211C; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2C3832;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --gold:#D9AE57; --soft:#1F2C25;
+  --hi:#E2826B; --mid:#E0B154; --lo:#7FBF9C; color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.brand{font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 clamp(28px,5vw,40px)/1.12 var(--display);margin:0;text-wrap:balance}
+h2{font:600 24px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 19px/1.25 var(--display);margin:0}
+p{margin:0;max-width:65ch}
+.lead{color:var(--muted);font-size:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.note{font-size:15px;color:var(--muted)}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:600}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:80px;resize:vertical}
+button{font:600 16px/1 var(--body);border-radius:8px;padding:12px 18px;cursor:pointer;border:1px solid var(--accent)}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steplabel{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q .t{font-weight:600}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);text-align:center;line-height:1.15}
+.scale label b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.scale input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.scale input:checked+label b{color:var(--accent-ink)}
+.scale input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.missing .t{color:var(--hi)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:10px;align-items:center;font-size:15px}
+.bar .track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pill{display:inline-block;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:20px;border:1px solid currentColor}
+.res{border-left:4px solid var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dt{font-weight:600;color:var(--muted)}
+dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip label{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:20px;cursor:pointer;font-size:15px}
+.chip input:checked+label{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip input:focus-visible+label{outline:3px solid var(--gold)}
+.hidden{display:none!important}
+@media (max-width:480px){
+  .scale label span{display:none}
+  .bar{grid-template-columns:1fr 44px}
+  .bar .track{grid-column:1/-1;order:3}
+  dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#sum{min-height:150px;font-size:15px}
+input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+
+.of3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.of3 .card{padding:14px;gap:6px}
+.of3 .big{font:600 30px/1 var(--display);font-variant-numeric:tabular-nums}
+@media (max-width:480px){.of3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">Grace Academy · Temporada 1</div>
+    <h1>Mapa do Seu Lugar</h1>
+    <p class="lead" style="color:var(--ink);font-weight:600">Profeta, Sacerdote ou Rei?</p>
+    <p class="lead">Descubra a ênfase do seu chamado, os seus dons mais fortes e os territórios onde você pode ocupar o seu lugar. São 36 afirmações e duas perguntas finais, cerca de 8 minutos.</p>
+  </header>
+
+  <section id="intro" class="card">
+    <h2>Como funciona</h2>
+    <p>Cristo é o Ungido de Isaías 61: o Profeta que revela, o Sacerdote que restaura e o Rei que governa. Pelo Espírito, a Igreja participa da missão dele, e todo crente é "sacerdócio real" (1 Pedro 2.9).</p>
+    <p>Por isso você participa dos três ofícios. O mapa não coloca você numa caixa: ele mostra para qual deles Deus inclinou você com mais força, e quais dons Ele confiou nas suas mãos (Mateus 25.14-15).</p>
+    <p class="note">Responda pelo que você já vive e pelo que as pessoas reconhecem em você, e não pelo que gostaria de ser.</p>
+    <label class="field" for="nome">Seu nome
+      <input type="text" id="nome" autocomplete="given-name" placeholder="Como você quer ser chamado">
+    </label>
+    <label class="field" for="email">Seu e-mail
+      <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="Para receber o seu resultado">
+    </label>
+    <p class="note">O resultado, com a data, vai para o seu e-mail e para o Isaac, que acompanha a turma. Assim, quando você refizer, poderá comparar.</p>
+    <div class="row"><span></span><button class="primary" id="start">Começar o mapa</button></div>
+  </section>
+
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="row"><span class="steplabel" id="steplabel"></span><span class="steplabel" id="countlabel"></span></div>
+    <div class="progress"><span id="prog" style="width:0"></span></div>
+    <div id="qs"></div>
+    <p class="note hidden" id="warn">Responda todas as afirmações desta etapa para continuar.</p>
+    <div class="row">
+      <button class="ghost" id="back">Voltar</button>
+      <button class="primary" id="next">Próxima etapa</button>
+    </div>
+  </section>
+
+  <section id="final" class="card hidden">
+    <h2>Duas perguntas finais</h2>
+    <fieldset style="border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px">
+      <legend class="t" style="font-weight:600;padding:0;margin-bottom:10px">Onde você já tem uma porta aberta hoje? Marque os lugares onde você já está, tem acesso ou influência.</legend>
+      <div class="chips" id="portas"></div>
+    </fieldset>
+    <label class="field" for="dor">Que necessidade no mundo te incomoda a ponto de você querer fazer algo?
+      <textarea id="dor" placeholder="Ex.: jovens sem direção, famílias endividadas, igrejas sem formação..."></textarea>
+    </label>
+    <div class="row">
+      <button class="ghost" id="back2">Voltar</button>
+      <button class="primary" id="ver">Ver meu resultado</button>
+    </div>
+  </section>
+
+  <section id="result" class="hidden" style="display:flex;flex-direction:column;gap:22px"></section>
+</main>
+
+<script>
+
+const ENDPOINT="";
+function hoje(){return new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}
+function hist(tool,nome,email,scores){
+  let prev=null;try{const k="ga_"+tool+"_"+(email||nome||"anon").toLowerCase();prev=JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify({data:hoje(),scores}));}catch(e){}
+  return prev;
+}
+function enviar(payload,el){
+  if(!ENDPOINT||!payload.email){el.textContent=payload.email?"":"Você não informou e-mail. Copie o resumo abaixo para guardar o seu resultado.";return;}
+  el.textContent="Enviando o resultado para o seu e-mail...";
+  fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+   .then(()=>{el.textContent="Pronto. Enviamos o resultado para "+payload.email+". Confira também a caixa de spam.";})
+   .catch(()=>{el.textContent="Não conseguimos enviar o e-mail agora. Copie o resumo abaixo e mande para o Isaac.";});
+}
+function cmpHTML(prev,scores){
+  if(!prev)return "";
+  return '<div class="card"><h3>Comparação com '+prev.data+'</h3><div class="bars">'+Object.keys(scores).map(n=>{const a=prev.scores[n],b=scores[n];if(a==null)return "";const d=b-a;
+   return '<div class="bar"><span>'+n+'</span><span class="note">'+a+'% → <strong style="color:var(--ink)">'+b+'%</strong></span><span class="v" style="color:'+(d===0?"var(--muted)":"var(--ink)")+'">'+(d>0?"+":"")+d+'</span></div>';}).join("")+'</div></div>';
+}
+const SCALE=["Nada a ver comigo","Pouco","Em parte","Muito","Totalmente eu"];
+const OF={
+ P:{nome:"Profeta",verbo:"Revela",cor:"#2E5B45",
+   jesus:"Em Isaías 61 o Ungido proclama boas-novas e o ano do favor do Senhor. Jesus anuncia: \"Hoje se cumpriu esta Escritura\" (Lucas 4.21).",
+   desc:"Você foi inclinado a ouvir de Deus e tornar a vontade dele conhecida. Você dá nome às coisas, enxerga direção, ensina e desperta as pessoas.",
+   sombra:"Dureza, impaciência com quem não enxerga, isolamento e falar sem amor.",
+   cresca:"Aprenda com o sacerdote a ter compaixão e com o rei a transformar visão em plano."},
+ S:{nome:"Sacerdote",verbo:"Restaura",cor:"#A97B22",
+   jesus:"Em Isaías 61 o Ungido cura os quebrantados de coração e consola os que choram. Em Cristo, a culpa vira perdão e a distância vira reconciliação.",
+   desc:"Você foi inclinado a levar pessoas a Deus e Deus às pessoas. Você cuida, intercede, acolhe e restaura o que está quebrado.",
+   sombra:"Carregar o peso dos outros sozinho, dificuldade de confrontar e de dizer não, e se esquecer de si.",
+   cresca:"Aprenda com o profeta a falar a verdade e com o rei a criar estruturas que cuidem de mais gente."},
+ R:{nome:"Rei",verbo:"Governa",cor:"#3F5C7A",
+   jesus:"Em Isaías 61 o Ungido liberta os cativos, e os restaurados \"edificarão as antigas ruínas\". O Rei estabelece ordem, justiça e florescimento.",
+   desc:"Você foi inclinado a cultivar, construir e governar o que Deus confiou (Gênesis 1.28). Você lidera, organiza, empreende e multiplica recursos.",
+   sombra:"Ativismo, controle, pressa e usar pessoas como meio para resultados.",
+   cresca:"Aprenda com o sacerdote a cuidar das pessoas e com o profeta a ouvir de Deus antes de construir."}
+};
+const DONS=[
+ {id:"ens",of:"P",nome:"Ensino",ver:"Romanos 12.7",desc:"Explicar a verdade com clareza para que as pessoas entendam e apliquem.",
+  q:["Gosto de estudar um assunto a fundo e explicá-lo de um jeito que os outros entendam.","As pessoas me procuram para entender a Bíblia ou um tema difícil.","Organizar ideias em aulas, estudos ou textos me dá energia."]},
+ {id:"com",of:"P",nome:"Comunicação e proclamação",ver:"Romanos 10.14-15",desc:"Anunciar o evangelho e mover pessoas com palavras, em público ou em conteúdo.",
+  q:["Falar em público ou gravar conteúdo flui com naturalidade para mim.","Sinto vontade de anunciar o evangelho e contar o que Deus fez.","Consigo inspirar e mover as pessoas com palavras."]},
+ {id:"vis",of:"P",nome:"Discernimento e visão",ver:"1 Coríntios 12.10",desc:"Perceber o que está por trás das situações e enxergar para onde Deus está levando.",
+  q:["Percebo o que está por trás das situações antes de os outros perceberem.","Consigo enxergar para onde as coisas estão indo e descrever um futuro possível.","Costumo dar nome a coisas que as pessoas sentem mas não sabem explicar."]},
+ {id:"exo",of:"P",nome:"Exortação",ver:"Romanos 12.8",desc:"Despertar, confrontar com amor e levar as pessoas a decidir e agir.",
+  q:["Tenho coragem de confrontar o que está errado, mesmo quando isso custa.","Quando alguém está acomodado, sinto vontade de despertá-lo.","As minhas palavras costumam levar as pessoas a tomar decisões."]},
+ {id:"mis",of:"S",nome:"Misericórdia",ver:"Romanos 12.8",desc:"Sentir a dor do outro e agir para aliviá-la, com alegria.",
+  q:["Sinto profundamente a dor de quem sofre e quero aliviá-la.","Tenho paciência com pessoas frágeis ou em crise.","Me aproximo de quem está à margem e que ninguém percebe."]},
+ {id:"cui",of:"S",nome:"Cuidado e aconselhamento",ver:"1 Pedro 5.2",desc:"Acompanhar pessoas de perto e ajudá-las a crescer, como um pastor.",
+  q:["As pessoas me procuram para desabafar e pedir conselho.","Gosto de acompanhar alguém de perto por bastante tempo.","Me importo com o crescimento espiritual das pessoas ao meu redor."]},
+ {id:"int",of:"S",nome:"Intercessão e adoração",ver:"1 Timóteo 2.1",desc:"Levar pessoas e situações à presença de Deus e conduzir outros a ela.",
+  q:["Passo tempo orando pelos outros sem que ninguém peça.","Na adoração me sinto mais vivo e mais perto de Deus.","Sinto o peso de levar pessoas e situações à presença de Deus."]},
+ {id:"ser",of:"S",nome:"Hospitalidade e serviço",ver:"1 Pedro 4.9-10",desc:"Fazer as pessoas se sentirem em casa e suprir necessidades práticas.",
+  q:["Gosto de receber pessoas e fazer com que se sintam em casa.","Prefiro servir nos bastidores a estar na frente.","Percebo necessidades práticas e resolvo sem que me peçam."]},
+ {id:"lid",of:"R",nome:"Liderança",ver:"Romanos 12.8",desc:"Dar direção a um grupo e mobilizar pessoas em torno de um propósito.",
+  q:["Quando um grupo está sem direção, naturalmente assumo a frente.","Consigo mobilizar pessoas em torno de um objetivo.","Tomo decisões difíceis com firmeza quando é preciso."]},
+ {id:"adm",of:"R",nome:"Administração",ver:"1 Coríntios 12.28",desc:"Transformar visão em planos, processos e recursos bem cuidados.",
+  q:["Gosto de transformar ideias em planos, processos e prazos.","Enxergo rápido o que está desorganizado e como arrumar.","Cuidar de números, recursos e detalhes não me cansa."]},
+ {id:"emp",of:"R",nome:"Empreender e construir",ver:"Isaías 61.4",desc:"Começar coisas novas e reconstruir ruínas: negócios, projetos, ministérios.",
+  q:["Vejo oportunidades onde outros veem problemas.","Tenho prazer em começar coisas novas: projetos, negócios, ministérios.","Assumo riscos calculados para fazer algo acontecer."]},
+ {id:"gen",of:"R",nome:"Generosidade e recursos",ver:"Romanos 12.8; Deuteronômio 8.18",desc:"Gerar e multiplicar recursos para sustentar pessoas e expandir o Reino.",
+  q:["Tenho facilidade para gerar ou multiplicar recursos.","Sinto alegria em financiar a obra de Deus e sustentar pessoas.","Penso em como usar dinheiro e bens para abençoar e expandir o Reino."]}
+];
+const TER=[
+ {id:"igr",nome:"Igreja e ministério",dons:["ens","com","cui","int","exo"],ideia:"discipular, ensinar, pastorear grupos, conduzir adoração e intercessão"},
+ {id:"fam",nome:"Família e casa",dons:["cui","ser","mis","adm"],ideia:"formar filhos, abrir a casa, cuidar de famílias e casais"},
+ {id:"neg",nome:"Trabalho e negócios",dons:["emp","adm","lid","gen"],ideia:"empreender, liderar equipes, gerar empregos e recursos para o Reino"},
+ {id:"edu",nome:"Educação e formação",dons:["ens","cui","vis","adm"],ideia:"ensinar, mentorear, criar cursos e formar pessoas"},
+ {id:"art",nome:"Comunicação, mídia e artes",dons:["com","vis","exo","emp"],ideia:"criar conteúdo, escrever, pregar, produzir arte que revela a verdade"},
+ {id:"soc",nome:"Cuidado e ação social",dons:["mis","ser","int","gen"],ideia:"servir os pobres e feridos, saúde, acolhimento e projetos sociais"},
+ {id:"gov",nome:"Governo e justiça",dons:["lid","exo","vis","adm"],ideia:"liderança pública, direito, gestão e defesa da justiça na cidade"}
+];
+// cada etapa: 9 afirmações, uma de cada dom em rodízio
+const ITEMS=[];[0,1,2].forEach(k=>DONS.forEach((d,i)=>ITEMS.push({d:i,k})));
+const STEPS=[0,1,2,3].map(s=>ITEMS.slice(s*9,s*9+9));
+const N=ITEMS.length;
+const ans={}; let step=0;
+const $=s=>document.querySelector(s);
+const key=it=>DONS[it.d].id+it.k;
+function prog(){const d=Object.keys(ans).length;$("#countlabel").textContent=d+" de "+N+" respondidas";$("#prog").style.width=(d/N*100)+"%";}
+function render(){
+  $("#steplabel").textContent="Etapa "+(step+1)+" de "+STEPS.length;prog();
+  $("#qs").innerHTML=STEPS[step].map((it,n)=>{const k=key(it),num=step*9+n+1;
+    return '<fieldset class="q" id="f_'+k+'" style="border:0;margin:0;min-width:0"><legend class="t" style="padding:0;margin-bottom:10px">'+num+'. '+DONS[it.d].q[it.k]+'</legend><div class="scale">'+
+    SCALE.map((s,v)=>'<div><input type="radio" name="'+k+'" id="'+k+'_'+(v+1)+'" value="'+(v+1)+'"'+(ans[k]==v+1?' checked':'')+'><label for="'+k+'_'+(v+1)+'"><b>'+(v+1)+'</b><span>'+s+'</span></label></div>').join("")+'</div></fieldset>';}).join("");
+  $("#qs").querySelectorAll("input").forEach(r=>r.addEventListener("change",e=>{ans[e.target.name]=+e.target.value;e.target.closest(".q").classList.remove("missing");prog();}));
+  $("#back").style.visibility=step?"visible":"hidden";
+  $("#warn").classList.add("hidden");
+}
+$("#portas").innerHTML=TER.map(t=>'<span class="chip"><input type="checkbox" id="p_'+t.id+'" value="'+t.id+'"><label for="p_'+t.id+'">'+t.nome+'</label></span>').join("");
+$("#start").onclick=()=>{$("#intro").classList.add("hidden");$("#quiz").classList.remove("hidden");render();$("#quiz").scrollIntoView({behavior:"smooth"});};
+$("#back").onclick=()=>{step--;render();};
+$("#back2").onclick=()=>{$("#final").classList.add("hidden");$("#quiz").classList.remove("hidden");render();};
+$("#next").onclick=()=>{
+  const miss=STEPS[step].filter(it=>!ans[key(it)]);
+  if(miss.length){miss.forEach(it=>$("#f_"+key(it)).classList.add("missing"));$("#warn").classList.remove("hidden");$("#f_"+key(miss[0])).scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(step<STEPS.length-1){step++;render();$("#quiz").scrollIntoView({behavior:"smooth"});}
+  else{$("#quiz").classList.add("hidden");$("#final").classList.remove("hidden");$("#final").scrollIntoView({behavior:"smooth"});}
+};
+function compute(portas){
+  const dons=DONS.map(d=>{const s=[0,1,2].reduce((a,k)=>a+ans[d.id+k],0);return {d,pct:Math.round((s-3)/12*100)};});
+  const dmap=Object.fromEntries(dons.map(x=>[x.d.id,x.pct]));
+  const ofs=Object.keys(OF).map(k=>{const l=dons.filter(x=>x.d.of==k);return {k,pct:Math.round(l.reduce((a,x)=>a+x.pct,0)/l.length)};}).sort((a,b)=>b.pct-a.pct);
+  const topDons=[...dons].sort((a,b)=>b.pct-a.pct).slice(0,3);
+  const ters=TER.map(t=>{const fit=t.dons.reduce((a,id)=>a+dmap[id],0)/t.dons.length;const porta=portas.includes(t.id);
+    return {t,fit:Math.round(fit),porta,score:fit*0.75+(porta?25:0)};}).sort((a,b)=>b.score-a.score);
+  return {dons,ofs,topDons,ters};
+}
+$("#ver").onclick=()=>{
+  const portas=[...document.querySelectorAll("#portas input:checked")].map(i=>i.value);
+  const dor=$("#dor").value.trim(), nome=$("#nome").value.trim();
+  const R=compute(portas); const p=OF[R.ofs[0].k], s=OF[R.ofs[1].k];
+  const email=$("#email").value.trim(), data=hoje();
+  const so=Object.fromEntries(R.ofs.map(o=>[OF[o.k].nome,o.pct]).concat(R.dons.map(x=>[x.d.nome,x.pct])));
+  const prev=hist("lugar",nome,email,so);
+  const equil=R.ofs[0].pct-R.ofs[2].pct<=8;
+  const tt=R.ters.slice(0,2);
+  const r=$("#result");
+  r.innerHTML=
+   '<div class="card"><span class="brand">'+(nome?nome+", a sua":"A sua")+' ênfase principal</span><h2>'+p.nome+': '+p.verbo.toLowerCase()+'</h2><p>'+p.desc+'</p>'+
+   (equil?'<p class="note">Os seus três ofícios ficaram próximos. Isso indica um perfil equilibrado: você transita bem entre revelar, restaurar e governar.</p>':'<p class="note">Ênfase secundária: <strong>'+s.nome+'</strong>. Juntos, eles formam o jeito como você participa da missão de Cristo.</p>')+
+   '<div class="of3">'+R.ofs.map(o=>'<div class="card"><span class="note">'+OF[o.k].nome+'</span><span class="big">'+o.pct+'%</span><div class="progress"><span style="width:'+o.pct+'%;background:'+OF[o.k].cor+'"></span></div></div>').join("")+'</div></div>'+
+   cmpHTML(prev,Object.fromEntries(R.ofs.map(o=>[OF[o.k].nome,o.pct])))+
+   '<div class="card res"><h3>O '+p.nome.toLowerCase()+' em Cristo</h3><dl><dt>Em Jesus</dt><dd>'+p.jesus+'</dd><dt>Cuidado com</dt><dd>'+p.sombra+'</dd><dt>Para crescer</dt><dd>'+p.cresca+'</dd></dl></div>'+
+   '<div class="card"><h3>Os seus três dons mais fortes</h3>'+R.topDons.map((x,i)=>'<div><strong>'+(i+1)+'. '+x.d.nome+'</strong> <span class="note">· '+OF[x.d.of].nome+' · '+x.pct+'% · '+x.d.ver+'</span><p>'+x.d.desc+'</p></div>').join("")+'</div>'+
+   '<div class="card"><h3>Todos os dons</h3><div class="bars">'+[...R.dons].sort((a,b)=>b.pct-a.pct).map(x=>'<div class="bar"><span>'+x.d.nome+'</span><div class="track"><div class="fill" style="width:'+Math.max(x.pct,3)+'%;background:'+OF[x.d.of].cor+'"></div></div><span class="v">'+x.pct+'%</span></div>').join("")+'</div>'+
+   '<p class="note">Cores: verde para profeta, ouro para sacerdote, azul para rei.</p></div>'+
+   '<div class="card"><h3>Os seus territórios</h3><p>O seu lugar é onde os seus dons encontram uma porta aberta e uma necessidade que te incomoda.</p>'+
+   tt.map((x,i)=>'<div class="res" style="padding-left:12px;border-left:4px solid var(--accent)"><strong>'+(i+1)+'. '+x.t.nome+'</strong> <span class="note">· afinidade com os seus dons: '+x.fit+'%'+(x.porta?' · você já tem porta aberta aqui':'')+'</span><p>Caminhos possíveis: '+x.t.ideia+'.</p></div>').join("")+
+   (dor?'<p><strong>A necessidade que te incomoda:</strong> '+dor.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))+'</p><p class="note">Pergunte a Deus como os seus dons podem responder a essa necessidade dentro desses territórios.</p>':'')+
+   '</div>'+
+   '<div class="card"><h3>Próximo passo</h3><p>\"Quais riquezas o Rei confiou nas minhas mãos?\" (Mateus 25.14-15). Escolha um passo concreto no seu território principal para os próximos 30 dias e traga para o encontro.</p><p class="note" id="envio" role="status"></p><p class="note">Feito em '+data+'</p>'+
+   '<div class="row"><button class="primary" id="copy">Copiar resumo</button><span class="note" id="copied" role="status"></span></div>'+
+   '<textarea id="sum" readonly aria-label="Resumo do resultado"></textarea>'+
+   '<div class="row"><span></span><button class="ghost" id="redo">Refazer o mapa</button></div></div>';
+  const txt="Mapa do Seu Lugar · Grace Academy\n"+(nome?"Nome: "+nome+"\n":"")+"Data: "+data+"\n"+
+   "Ofícios: "+R.ofs.map(o=>OF[o.k].nome+" "+o.pct+"%").join(" · ")+"\n"+
+   "Dons mais fortes: "+R.topDons.map(x=>x.d.nome+" ("+x.pct+"%)").join(", ")+"\n"+
+   "Territórios: "+tt.map(x=>x.t.nome).join(", ")+"\n"+(dor?"Necessidade que me incomoda: "+dor+"\n":"");
+  $("#sum").value=txt;
+  enviar({ferramenta:"Mapa do Seu Lugar",nome,email,data,principais:p.nome+" / "+R.topDons.map(x=>x.d.nome).join(", ")+" / "+tt.map(x=>x.t.nome).join(", "),scores:so,resumo:txt},$("#envio"));
+  $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("#copied").textContent="Resumo copiado.";}catch(e){$("#sum").select();$("#copied").textContent="Selecionei o texto abaixo. Copie com Ctrl+C ou segurando o dedo.";}};
+  $("#redo").onclick=()=>{for(const k in ans)delete ans[k];step=0;document.querySelectorAll("#portas input").forEach(i=>i.checked=false);$("#dor").value="";r.classList.add("hidden");$("#intro").classList.remove("hidden");scrollTo({top:0,behavior:"smooth"});};
+  $("#final").classList.add("hidden");r.classList.remove("hidden");scrollTo({top:0,behavior:"smooth"});
+};
+window.__test={ans,DONS,compute};
+</script>
+</body>
+</html>
