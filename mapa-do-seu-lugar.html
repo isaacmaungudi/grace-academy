@@ -90,6 +90,7 @@ dd{margin:0}
 
 #sum{min-height:150px;font-size:15px}
 input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
 
 .of3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .of3 .card{padding:14px;gap:6px}
@@ -152,7 +153,7 @@ input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1
 
 <script>
 
-const ENDPOINT="";
+const ENDPOINT="https://script.google.com/macros/s/AKfycbx18rKO8aSYsuWOE5WqSa-claxpVcAFqAAMgoZAi-pQdLrJHLxtOZ5Wehs_vxA4_X6KKQ/exec";
 function hoje(){return new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});}
 function hist(tool,nome,email,scores){
   let prev=null;try{const k="ga_"+tool+"_"+(email||nome||"anon").toLowerCase();prev=JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify({data:hoje(),scores}));}catch(e){}
