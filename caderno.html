@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno de Ativação · Órfão ou filho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Grace Academy: verde de carvalho, ouro discreto, papel frio. Layout: app de uma coluna, trilha sexta→quinta, dia em 4 passos */
+  --paper:#F1F4EF; --surface:#FFFFFF; --ink:#17221C; --muted:#56655D; --line:#D5DDD6;
+  --accent:#2E5B45; --accent-ink:#FFFFFF; --deep:#14241C; --gold:#A97B22; --goldbg:#F6EBD3; --soft:#E3ECE5;
+  --display:"Fraunces", Georgia, serif; --body:"Source Sans 3", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--body)}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 72px;display:flex;flex-direction:column;gap:16px}
+.brand{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 30px/1.1 var(--display);margin:6px 0 0;text-wrap:balance}
+h2{font:600 24px/1.15 var(--display);margin:0;text-wrap:balance}
+h3{font:600 19px/1.25 var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.hero{background:var(--deep);color:#EEF2EC;border:0}
+.hero .muted{color:#B3C2B9}
+.k{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#E9C77A}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font:600 28px/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#B3C2B9;line-height:1.2;display:block}
+.trail{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.stone{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:600 12px/1 var(--body)}
+.stone b{font:600 17px/1 var(--display);height:20px;display:grid;place-items:center}
+.stone.done{background:var(--soft);border-color:var(--accent)} .stone.done b{color:var(--accent)}
+.stone.deep{background:var(--goldbg);border-color:var(--gold)} .stone.deep b{color:var(--gold)}
+.stone.today{box-shadow:0 0 0 2px var(--gold)}
+.stone[aria-current="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.stone.meet{cursor:default;background:var(--deep);color:#EEF2EC;border-color:var(--deep)} .stone.meet b{color:#E9C77A}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--display);background:var(--soft);color:var(--accent)}
+.step.ok .ic{background:var(--accent);color:var(--accent-ink)}
+.sb{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lbl{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.ref{font-weight:700}
+textarea,input[type=text],input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.decl{font:600 20px/1.3 var(--display);background:var(--soft);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px/1.2 var(--body);padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button{font:600 15px/1 var(--body);border-radius:10px;padding:13px 16px;cursor:pointer;border:1px solid var(--accent)}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.deepbox{background:var(--goldbg);border:1px solid var(--gold);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.deepbox .lbl{color:var(--gold)}
+.time{font:700 13px/1 var(--body);padding:6px 10px;border-radius:20px;background:var(--soft);color:var(--accent);align-self:flex-start}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale button{padding:10px 0;font:600 15px/1 var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px}
+.scale button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.cele{background:var(--accent);color:var(--accent-ink);border:0;text-align:center;align-items:center}
+.cele .big{font:600 44px/1 var(--display)}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.evlist{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.evlist p{padding-left:22px;position:relative}
+.evlist p:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+a.btn{display:inline-block;text-decoration:none;font:600 15px/1 var(--body);border-radius:10px;padding:13px 16px;background:#1F7A4D;color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.moves div{background:var(--soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.moves b{font:600 18px/1.1 var(--display);color:var(--accent)}
+.moves span{font-size:13px;line-height:1.25;color:var(--muted)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">Grace Academy · Caderno de Ativação</div>
+    <h1>Órfão ou filho</h1>
+    <p class="muted">O seu treino diário de identidade. 7 minutos, de sexta a quarta.</p>
+  </header>
+  <section id="view" style="display:flex;flex-direction:column;gap:16px"></section>
+</main>
+<script>
+const ENDPOINT="";
+const SEMANA="Semana 2 · Órfão ou filho";
+const DIAS=[
+ {d:"Sexta",frase:"Ainda longe, o pai o viu e correu.",ab:"Sex",wd:5,t:"O pai que corre",
+  ler:"Lucas 15.17-24",dica:"Repare no que o pai faz antes de o filho terminar o discurso.",
+  q:"Pense na última vez que você errou feio. Nas 24 horas seguintes, o que você fez?",multi:true,
+  op:["Me afastei de Deus","Prometi compensar","Me cobrei por dentro","Escondi de todo mundo","Fiquei mais “certinho” por uns dias","Voltei logo para o Pai"],
+  qt:"Em uma frase: o que você esperava que Deus dissesse a você naquele dia?",
+  decl:"O Pai corre na minha direção, mesmo quando eu volto com discurso de empregado.",
+  agir:"Na sua oração de hoje, comece com “Pai” e fale como quem está em casa. Nada de pedir desculpas por estar ali.",
+  fundo:{ler:"Leia Lucas 15.11-32 inteiro.",fazer:"Anote todos os verbos do pai (viu, correu, abraçou...). Depois escreva: qual deles você mais precisa receber hoje, e por quê?"}},
+ {d:"Sábado",frase:"Filho, tu sempre estás comigo.",ab:"Sáb",wd:6,t:"O filho que ficou",
+  ler:"Lucas 15.28-32",dica:"O mais velho nunca saiu de casa. Mesmo assim, não vivia como dono.",
+  q:"Onde você mais pensa “eu faço tanto e ninguém reconhece”?",multi:true,
+  op:["Em casa","No casamento","No trabalho","Na igreja","Com amigos","Com Deus"],
+  qt:"Complete: “Eu faço ______ e, no fundo, espero receber ______.”",
+  decl:"Tudo o que é do Pai é meu. Eu não sirvo por salário, sirvo por amor.",
+  agir:"Mande hoje uma mensagem de parabéns sincera para alguém cuja conquista mexeu com você. Sem comparar com a sua vida.",
+  fundo:{ler:"Releia os versículos 31 e 32 devagar, três vezes.",fazer:"Escreva o que o Pai diria ao “filho mais velho” que mora em você. Use o seu nome."}},
+ {d:"Domingo",frase:"Vinde a mim, e eu vos aliviarei.",ab:"Dom",wd:0,t:"Descanso de filho",
+  ler:"Mateus 11.28-30",dica:"Jesus não oferece mais tarefa. Oferece descanso.",
+  q:"Quando você para para descansar, qual é o primeiro pensamento que aparece?",multi:false,
+  op:["“Estou perdendo tempo”","“Os outros estão produzindo”","“Não mereço parar”","“Vai dar tudo errado se eu parar”","Consigo descansar em paz"],
+  qt:"De onde você acha que veio esse pensamento? Quem te ensinou isso, com palavras ou com exemplo?",
+  decl:"Eu descanso porque sou filho, e não porque terminei tudo.",
+  agir:"Separe 30 minutos hoje sem produzir nada: celular longe, sem culpa. Só esteja.",
+  fundo:{ler:"Leia o Salmo 127.1-2.",fazer:"Faça uma lista de 5 coisas boas que você tem e que não conquistou pelo seu esforço. Agradeça por cada uma em voz alta."}},
+ {d:"Segunda",frase:"Este é o meu Filho amado.",ab:"Seg",wd:1,t:"Amado antes de fazer",
+  ler:"Mateus 3.16 a 4.4",dica:"O Pai fala antes de qualquer milagre. O diabo responde com um “se”.",
+  q:"Qual desses “se” mais aparece na sua cabeça?",multi:false,
+  op:["“Se você fosse filho, já teria dado certo”","“Se Deus te amasse, você não estaria passando por isso”","“Se você fosse capaz, já teria resultado”","“Se você fosse crente de verdade, não erraria tanto”"],
+  qt:"Em que situação desta semana esse “se” apareceu? Descreva em uma frase.",
+  decl:"Eu sou filho amado. Não preciso provar nada para continuar sendo filho.",
+  agir:"Faça hoje uma tarefa muito bem feita sem mostrar para ninguém e sem esperar elogio. Feita para o Pai.",
+  fundo:{ler:"Leia Mateus 4.1-11.",fazer:"Escreva o seu “se” e, embaixo, a resposta do Pai com as suas palavras, a partir de Mateus 3.17."}},
+ {d:"Terça",frase:"Aba, Pai.",ab:"Ter",wd:2,t:"Sem medo",
+  ler:"Romanos 8.14-17",dica:"Escravidão anda com medo. Adoção anda com herança.",
+  q:"Em que área existe uma decisão que você está adiando por medo?",multi:false,
+  op:["Dinheiro","Trabalho ou negócio","Relacionamento","Ministério","Saúde","Família"],
+  qt:"Qual é a decisão, e qual é o pior cenário que você imagina se tomar essa decisão?",
+  decl:"Eu não recebi espírito de escravidão para viver com medo. Eu clamo: Aba, Pai.",
+  agir:"Peça ajuda hoje a alguém em algo que você sempre faz sozinho. Repare no que sente ao pedir.",
+  fundo:{ler:"Leia Romanos 8.28-39.",fazer:"Escreva o primeiro passo dessa decisão que você daria se tivesse certeza de que o Pai está com você. Marque um dia para dá-lo."}},
+ {d:"Quarta",frase:"Já não és escravo, mas filho.",ab:"Qua",wd:3,t:"A minha declaração",
+  ler:"Gálatas 4.4-7",dica:"Repare na ordem: o Pai envia o Filho, depois o Espírito. Resultado: “já não és escravo”.",
+  q:"Nesta semana, em qual área você mais viveu como filho?",multi:true,
+  op:["Oração","Trabalho","Dinheiro","Relações","Quando errei","Planos e futuro"],
+  qt:"Escreva a sua declaração em 3 frases, começando cada uma com “Eu sou”.",
+  decl:"Leia em voz alta a declaração que você acabou de escrever.",
+  agir:"Grave um áudio de até 30 segundos lendo a sua declaração. Envie no grupo da turma ou guarde para ouvir amanhã cedo.",
+  fundo:{ler:"Releia as suas respostas desta semana (no fim desta página).",fazer:"Escreva uma carta curta para você mesmo, de filho para filho, sobre o que Deus mostrou nestes dias."}}
+];
+const TRAVAS=["Fluiu bem","Foi corrido","Não entendi bem o texto","Mexeu em algo doloroso","Senti resistência","Esqueci e fiz depois"];
+let S={}; try{S=JSON.parse(localStorage.getItem("ga_caderno_s2v3")||"{}")}catch(e){}
+S.dias=S.dias||{};
+function save(){try{localStorage.setItem("ga_caderno_s2v3",JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hojeWd=new Date().getDay();
+const hojeIdx=DIAS.findIndex(x=>x.wd===hojeWd);
+const HASH={sexta:0,sabado:1,domingo:2,segunda:3,terca:4,quarta:5,quinta:6};
+if(location.hash&&HASH[location.hash.slice(1)]!=null) S.cur=HASH[location.hash.slice(1)];
+else if(S.cur==null) S.cur=hojeIdx>=0?hojeIdx:0;
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(HASH[k]!=null){S.cur=HASH[k];save();render();}});
+function D(i){return S.dias[i]||(S.dias[i]={op:[],txt:"",L:false,DC:false,A:false,fundo:false,ftxt:"",trava:"",duv:"",env:false})}
+function feito(i){const r=S.dias[i];return r&&r.env;}
+function stats(){
+  const done=DIAS.filter((_,i)=>feito(i)).length;
+  const ev=DIAS.filter((_,i)=>S.dias[i]&&S.dias[i].A&&S.dias[i].env).length;
+  const fundo=DIAS.filter((_,i)=>S.dias[i]&&S.dias[i].fundo&&S.dias[i].env).length;
+  return {done,ev,fundo};
+}
+function post(p){
+  if(!ENDPOINT)return;
+  try{fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({tipo:"caderno",semana:SEMANA,nome:S.nome,email:S.email,data:new Date().toLocaleString("pt-BR")},p))});}catch(e){}
+}
+function scale(key,val){return `<div class="scale">${[...Array(11)].map((_,n)=>`<button type="button" aria-pressed="${val===n}" data-k="${key}" data-v="${n}">${n}</button>`).join("")}</div><div class="ends"><span>Visita que pede licença</span><span>Filho em casa</span></div>`;}
+
+function render(){
+  const v=$("#view");
+  if(!S.started){
+    v.innerHTML=`<div class="card"><span class="lbl">Como funciona</span><h2>Um treino diário para a sua identidade</h2>
+      <p>A identidade é o <b>alicerce</b>: tudo o que você constrói na vida fica em cima dela. E a mentalidade funciona como um <b>músculo</b>: treinada todo dia, fica forte; sem treino, enfraquece e volta ao que era.</p>
+      <p>Cada treino tem três exercícios:</p>
+      <div class="moves"><div><b>Estar</b><span>com o Pai, na Palavra e em silêncio</span></div><div><b>Tornar-se</b><span>quem Ele diz que você é</span></div><div><b>Fazer</b><span>uma ação de filho, hoje</span></div></div>
+      <p><b>7 minutos</b> por dia. Tem mais tempo? O <b>treino extra</b> leva a 15. Cada ação cumprida vira uma <b>evidência de filho</b>.</p>
+      <h3>De 0 a 10, quanto você se sente em casa com Deus hoje?</h3>${scale("pre",S.pre)}
+      <p class="small muted">Tudo o que você escreve fica só no seu celular. Ninguém vê, nem o Isaac. É o seu caminho.</p>
+      <button class="primary" id="go" ${S.pre==null?"disabled":""}>Começar a semana</button></div>`;
+    bindScale();
+    $("#go").onclick=()=>{S.started=true;save();render();};
+    return;
+  }
+  const st=stats();
+  const stones=DIAS.map((x,i)=>{const r=S.dias[i];const cls=feito(i)?(r.fundo?"deep":"done"):"";
+     return `<button class="stone ${cls} ${i===hojeIdx?"today":""}" aria-current="${S.cur===i}" data-i="${i}" aria-label="${x.d}${feito(i)?", concluído":""}"><b>${feito(i)?(r.fundo?"★":"✓"):"·"}</b>${x.ab}</button>`;}).join("")+
+     `<button class="stone meet" aria-current="${S.cur===6}" data-i="6" style="cursor:pointer"><b>◆</b>Qui</button>`;
+  let h=`<div class="card hero"><span class="k" id="hk"></span>
+    <div class="stats"><div class="stat"><b>${st.done}/6</b><span>treinos feitos</span></div><div class="stat"><b>${st.ev}</b><span>evidências de filho</span></div><div class="stat"><b>${st.fundo}</b><span>treinos extras</span></div></div></div>
+    <div class="trail">${stones}</div>
+    <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>7 min</span><span><i class="dot" style="background:var(--gold)"></i>15 min (extra)</span><span><i class="dot" style="background:var(--deep)"></i>Quinta: encontro</span>${hojeIdx>=0?`<span>Contorno dourado: hoje</span>`:""}</div>`;
+  if(S.cur<6) h+=dayView(S.cur); else h+=closeView(st);
+  h+=reminderView();
+  v.innerHTML=h;
+  $("#hk").textContent=hojeIdx<0?"Hoje é dia de encontro":feito(hojeIdx)?"Treino de hoje feito ✓":"Já fez o seu treino hoje?";
+  bindReminder();
+  v.querySelectorAll(".stone").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;save();render();});
+  if(S.cur<6) bindDay(S.cur); else bindClose(st);
+  bindScale();
+}
+function dayView(i){
+  const x=DIAS[i], r=D(i);
+  const late=hojeIdx>=0&&i<hojeIdx&&!feito(i)?`<p class="small muted">Perdeu esse treino? Faça agora. Aqui não tem atraso: tem graça.</p>`:"";
+  if(feito(i)){
+    return `<div class="card cele pop"><span class="big">${r.fundo?"★":"✓"}</span><h2 style="color:inherit">Treino de ${x.d.toLowerCase()} feito</h2>
+      <p>${r.A?"+1 evidência de filho. ":""}${r.fundo?"Você fez o treino extra. ":""}${i<5?"O músculo cresce no descanso e na constância. Amanhã tem mais.":"Agora feche a semana e prepare o que levar para quinta."}</p>
+      <button class="ghost" style="background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)" id="nxt">${i<5?"Ir para "+DIAS[i+1].d:"Fechar a semana"}</button>
+      <button class="ghost" style="color:inherit;border-color:transparent" id="rev">Editar as respostas deste dia</button></div>`;
+  }
+  const ok1=r.L, ok2=r.op.length&&r.DC;
+  return `${late}<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">${i===hojeIdx?"Vamos ao treino de hoje":"Treino de "+x.d.toLowerCase()}</span><span class="time">7 min</span></div><h2>${x.t}</h2>
+   <div class="step ${ok1?"ok":""}"><div class="ic">1</div><div class="sb"><span class="lbl">Estar · 2 min</span><p class="ref">${x.ler}</p><p class="muted small">${x.dica}</p>
+     <p class="small">Depois de ler, fique um minuto em silêncio com esta frase:</p><p class="decl" style="font-size:18px">“${x.frase}”</p>
+     <label class="check"><input type="checkbox" data-c="L" ${r.L?"checked":""}> Li e fiquei um minuto com o Pai</label></div></div>
+   <div class="step ${ok2?"ok":""}"><div class="ic">2</div><div class="sb"><span class="lbl">Tornar-se · 3 min</span><p><b>${x.q}</b></p><p class="small muted">${x.multi?"Toque em todas que se aplicam.":"Toque em uma."}</p>
+     <div class="chips">${x.op.map((o,k)=>`<button type="button" class="chip" aria-pressed="${r.op.includes(o)}" data-o="${k}">${o}</button>`).join("")}</div>
+     <p class="small">${x.qt} <span class="muted">(opcional)</span></p><textarea id="txt" aria-label="${esc(x.qt)}">${esc(r.txt)}</textarea>
+     <p class="small">Agora declare em voz alta:</p><p class="decl">${x.decl}</p><label class="check"><input type="checkbox" data-c="DC" ${r.DC?"checked":""}> Declarei em voz alta</label></div></div>
+   <div class="step ${r.A?"ok":""}"><div class="ic">3</div><div class="sb"><span class="lbl">Fazer · 2 min para decidir</span><p>${x.agir}</p><label class="check"><input type="checkbox" data-c="A" ${r.A?"checked":""}> Fiz (ou vou fazer hoje)</label></div></div>
+   <div class="deepbox"><div class="row" style="justify-content:space-between"><span class="lbl">Treino extra · +8 min</span><span class="small muted">opcional</span></div><p><b>${x.fundo.ler}</b> ${x.fundo.fazer}</p><textarea id="ftxt" aria-label="Aprofundar">${esc(r.ftxt)}</textarea></div>
+   <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Como foi o treino de hoje?</span><div class="chips">${TRAVAS.map((tv,k)=>`<button type="button" class="chip" aria-pressed="${r.trava===tv}" data-t="${k}">${tv}</button>`).join("")}</div></div>
+   <button class="primary" id="fim" ${(ok1&&ok2)?"":"disabled"}>Concluir o treino de ${x.d.toLowerCase()}</button>
+   <p class="small muted">${(ok1&&ok2)?"":"Para concluir: estar com o Pai, responder e declarar."}</p></div>`;
+}
+function bindDay(i){
+  const r=D(i);
+  const nx=$("#nxt"); if(nx){nx.onclick=()=>{S.cur=i+1;save();render();scrollTo({top:0,behavior:"smooth"});};$("#rev").onclick=()=>{r.env=false;save();render();};return;}
+  document.querySelectorAll("[data-c]").forEach(c=>c.onchange=()=>{r[c.dataset.c]=c.checked;save();render();});
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=DIAS[i].op[+b.dataset.o];
+    if(DIAS[i].multi){r.op=r.op.includes(o)?r.op.filter(z=>z!==o):r.op.concat(o);}else{r.op=[o];} save();render();});
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{r.trava=TRAVAS[+b.dataset.t];save();render();});
+  $("#txt").oninput=e=>{r.txt=e.target.value;save();};
+  $("#ftxt").oninput=e=>{r.ftxt=e.target.value;r.fundo=e.target.value.trim().length>=15;save();};
+  $("#fim").onclick=()=>{r.env=true;save();
+    render();scrollTo({top:0,behavior:"smooth"});};
+}
+function closeView(st){
+  const ev=DIAS.map((x,i)=>S.dias[i]&&S.dias[i].A&&S.dias[i].env?`<p>${x.d}: ${x.agir.split(".")[0]}.</p>`:"").join("");
+  const resp=DIAS.map((x,i)=>{const r=S.dias[i];return r&&r.env?`<p class="small"><b>${x.d} · ${x.t}:</b> ${esc(r.op.join(", "))}${r.txt?" — "+esc(r.txt):""}</p>`:""}).join("");
+  const diff=S.pos!=null?S.pos-S.pre:null;
+  return `<div class="card"><span class="lbl">Quinta · antes do encontro</span><h2>Feche a sua semana</h2>
+    <h3>De 0 a 10, quanto você se sente em casa com Deus agora?</h3>${scale("pos",S.pos)}
+    ${diff!=null?`<p><b>No início: ${S.pre} · Agora: ${S.pos}</b>${diff>0?` · +${diff}. Isso é Deus trabalhando.`:diff===0?" · Constância também é fruto.":" · Tudo bem. Leve isso para o encontro."}</p>`:""}</div>
+   <div class="card"><span class="lbl">As suas evidências de filho</span><h3>${st.ev} ${st.ev===1?"vez":"vezes"} você agiu como filho nesta semana</h3>
+    ${ev?`<div class="evlist">${ev}</div>`:`<p class="muted">Ainda nenhuma. Comece pelo dia de hoje: uma ação já conta.</p>`}
+    <p class="small muted">Identidade não se confirma só com o que você sabe, mas com o que você vive. Cada ação é uma prova a favor de quem Deus diz que você é.</p></div>
+   ${(()=>{const c={};DIAS.forEach((_,i)=>{const r=S.dias[i];if(r&&r.env&&r.trava)c[r.trava]=(c[r.trava]||0)+1});const k=Object.keys(c);return k.length?`<div class="card"><span class="lbl">Como foram os seus treinos</span><div class="chips">${k.map(x=>`<span class="chip" style="cursor:default">${x} · ${c[x]}</span>`).join("")}</div><p class="small muted">Se algo mexeu em você, vale levar para o encontro ou conversar com alguém de confiança.</p></div>`:""})()}
+   <div class="card"><span class="lbl">Para levar ao encontro</span><h3>O que mudou em você nesta semana? Uma frase.</h3>
+    <textarea id="leve">${esc(S.leve)}</textarea>
+    <p class="small muted">Fica só com você. Se quiser, compartilhe no encontro de quinta.</p>
+    ${resp?`<details><summary class="small">Rever o meu caminho da semana</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${resp}</div></details>`:""}</div>`;
+}
+function bindClose(st){
+  $("#leve").oninput=e=>{S.leve=e.target.value;save();};
+}
+function reminderView(){
+  const hs=[6,7,8,12,19,21,22];
+  return `<div class="card"><span class="lbl">Lembrete diário</span><h3>Escolha a hora do seu treino</h3>
+    <div class="chips">${hs.map(x=>`<button type="button" class="chip" aria-pressed="${S.hora===x}" data-h="${x}">${String(x).padStart(2,"0")}h</button>`).join("")}</div>
+    ${S.hora!=null?`<a class="btn" id="cal" href="#" target="_blank" rel="noopener" style="align-self:flex-start;background:var(--accent);color:var(--accent-ink)">Criar lembrete na minha agenda</a>
+    <p class="small muted">Abre o Google Agenda com um lembrete às ${S.hora}h até quarta. No iPhone, você também pode criar um alarme com o nome “Treino de identidade”.</p>`:`<p class="small muted">Quem treina no mesmo horário todo dia cria o hábito mais rápido.</p>`}</div>`;
+}
+function bindReminder(){
+  document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{S.hora=+b.dataset.h;save();render();});
+  const a=$("#cal"); if(!a)return;
+  const now=new Date(), d=new Date(now); if(now.getHours()>=S.hora) d.setDate(d.getDate()+1);
+  const end=new Date(d); while(end.getDay()!==3) end.setDate(end.getDate()+1);
+  const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0");
+  const hh=String(S.hora).padStart(2,"0");
+  const url=location.href.split("#")[0];
+  a.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Treino de identidade · Grace Academy")+
+    "&dates="+f(d)+"T"+hh+"0000/"+f(d)+"T"+hh+"1000&ctz=America/Sao_Paulo&recur="+encodeURIComponent("RRULE:FREQ=DAILY;UNTIL="+f(end)+"T235959Z")+
+    "&details="+encodeURIComponent("7 minutos: estar, tornar-se, fazer. "+url);
+}
+function bindScale(){document.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.k==="pre"){S.pre=+b.dataset.v;save();render();return;}
+  S.pos=+b.dataset.v;save();render();});}
+render();
+</script>
+</body>
+</html>
