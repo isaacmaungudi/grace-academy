@@ -8,86 +8,117 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Grace Academy: verde de carvalho, ouro discreto, papel frio. Layout: app de uma coluna, trilha sexta→quinta, dia em 4 passos */
-  --paper:#F1F4EF; --surface:#FFFFFF; --ink:#17221C; --muted:#56655D; --line:#D5DDD6;
-  --accent:#2E5B45; --accent-ink:#FFFFFF; --deep:#14241C; --gold:#A97B22; --goldbg:#F6EBD3; --soft:#E3ECE5;
+  /* Semana 3 · da noite à aurora: índigo, violeta e âmbar. Layout: app de uma coluna, herói com anel de progresso, trilha de pedras, treino em três blocos */
+  --paper:#F6F4F0; --surface:#FFFFFF; --ink:#1C2033; --muted:#5D6175; --line:#E2DEE9;
+  --accent:#5B4B8A; --accent-ink:#FFFFFF; --deep:#1E2440; --gold:#B07A1A; --goldbg:#F7ECD6; --soft:#EEEAF6; --dawn:#C9874A;
   --display:"Fraunces", Georgia, serif; --body:"Source Sans 3", system-ui, sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
-  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; color-scheme:dark}}
+  --paper:#12141F; --surface:#1B1E2D; --ink:#ECEAF3; --muted:#A3A6BA; --line:#2C3044;
+  --accent:#A796E0; --accent-ink:#14121F; --deep:#0D0F1A; --gold:#E2B261; --goldbg:#33291A; --soft:#232339; --dawn:#E0A36B; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
-  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; color-scheme:dark}
+  --paper:#12141F; --surface:#1B1E2D; --ink:#ECEAF3; --muted:#A3A6BA; --line:#2C3044;
+  --accent:#A796E0; --accent-ink:#14121F; --deep:#0D0F1A; --gold:#E2B261; --goldbg:#33291A; --soft:#232339; --dawn:#E0A36B; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--body)}
-.wrap{max-width:620px;margin:0 auto;padding:20px 16px 72px;display:flex;flex-direction:column;gap:16px}
-.brand{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-h1{font:600 30px/1.1 var(--display);margin:6px 0 0;text-wrap:balance}
-h2{font:600 24px/1.15 var(--display);margin:0;text-wrap:balance}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 80px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+header h1,header p{display:none}
+.brand{font:700 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 30px/1.05 var(--display);margin:0;text-wrap:balance}
+h2{font:600 26px/1.12 var(--display);margin:0;text-wrap:balance}
 h3{font:600 19px/1.25 var(--display);margin:0;text-wrap:balance}
 p{margin:0}
 .muted{color:var(--muted)} .small{font-size:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.hero{background:var(--deep);color:#EEF2EC;border:0}
-.hero .muted{color:#B3C2B9}
-.k{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#E9C77A}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;text-align:center}
-.stat b{display:block;font:600 28px/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:#B3C2B9;line-height:1.2;display:block}
-.trail{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.stone{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:600 12px/1 var(--body)}
-.stone b{font:600 17px/1 var(--display);height:20px;display:grid;place-items:center}
-.stone.done{background:var(--soft);border-color:var(--accent)} .stone.done b{color:var(--accent)}
-.stone.deep{background:var(--goldbg);border-color:var(--gold)} .stone.deep b{color:var(--gold)}
-.stone.today{box-shadow:0 0 0 2px var(--gold)}
-.stone[aria-current="true"]{outline:3px solid var(--accent);outline-offset:1px}
-.stone.meet{cursor:default;background:var(--deep);color:#EEF2EC;border-color:var(--deep)} .stone.meet b{color:#E9C77A}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
-.step:first-of-type{border-top:0;padding-top:4px}
-.ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--display);background:var(--soft);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 24px rgba(30,36,64,.06)}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px 18px;color:#F3F0FA;background:linear-gradient(160deg,#1E2440 0%,#352F63 55%,#7E4E3A 100%);display:flex;flex-direction:column;gap:16px;box-shadow:0 14px 40px rgba(30,36,64,.28)}
+.hero:before{content:"";position:absolute;right:-60px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(240,190,120,.55),rgba(240,190,120,0) 70%)}
+.hero:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.3) 1px,transparent 1.5px);background-size:90px 70px,53px 61px;background-position:10px 8px,40px 30px;opacity:.35;pointer-events:none}
+.hero-in{position:relative;z-index:1;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.k{font:700 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#F0C98A}
+.ht{font:600 32px/1.02 var(--display);margin:8px 0 6px;color:#fff}
+.hs{font:italic 500 16px/1.35 var(--display);color:#D6D0EA}
+.ring{flex:none;position:relative;width:104px;height:104px}
+.ring svg{transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.ring .rv b{font:600 30px/1 var(--display);color:#fff;display:block}
+.ring .rv span{font-size:11px;color:#D6D0EA;letter-spacing:.06em}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.09);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.stat b{font:600 26px/1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;line-height:1.2;color:#D6D0EA}
+/* trail */
+.trail{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:0;padding:4px 0 0}
+.rail{position:absolute;left:7%;right:7%;top:24px;height:4px;border-radius:4px;background:var(--line)}
+.rail span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .5s}
+.stone{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font:700 12px/1 var(--body)}
+.stone b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 17px/1 var(--display);background:var(--surface);border:2px solid var(--line);color:var(--muted);transition:transform .2s}
+.stone.done b{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stone.deep b{background:linear-gradient(135deg,var(--gold),var(--dawn));border-color:var(--gold);color:#fff}
+.stone.today b{border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,122,26,.18)}
+.stone[aria-current="true"] b{transform:scale(1.14)}
+.stone[aria-current="true"]{color:var(--ink)}
+.stone.meet b{background:var(--deep);border-color:var(--deep);color:#F0C98A}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* day */
+.day{display:flex;flex-direction:column;gap:12px}
+.dayhead{padding:6px 4px 2px;display:flex;flex-direction:column;gap:4px}
+.eyb{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.dayhead h2{font-size:32px}
+.time{font:700 12.5px/1 var(--body);padding:7px 12px;border-radius:20px;background:var(--soft);color:var(--accent);align-self:flex-start}
+.step{border-radius:20px;padding:18px;display:flex;gap:14px;align-items:flex-start}
+.s1{background:linear-gradient(160deg,var(--soft),var(--goldbg))}
+.s2{background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 24px rgba(30,36,64,.06)}
+.s3{background:var(--deep);color:#F3F0FA}
+.s3 .lbl{color:#F0C98A}
+.ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(30,36,64,.08)}
+.s3 .ic{background:rgba(255,255,255,.1);color:#F0C98A;box-shadow:none}
+.ic svg{width:22px;height:22px}
 .step.ok .ic{background:var(--accent);color:var(--accent-ink)}
-.sb{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
-.lbl{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.ref{font-weight:700}
-textarea,input[type=text],input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-textarea{min-height:70px;resize:vertical}
-.decl{font:600 20px/1.3 var(--display);background:var(--soft);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px}
+.s3.ok .ic{background:#F0C98A;color:var(--deep)}
+.sb{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.lbl{font:700 11.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ref{font:600 20px/1.2 var(--display)}
+textarea,input[type=text],input[type=email]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.decl{position:relative;font:italic 600 21px/1.32 var(--display);color:var(--ink);background:var(--surface);border-radius:14px;padding:16px 16px 16px 44px;box-shadow:0 2px 10px rgba(30,36,64,.06)}
+.decl:before{content:"“";position:absolute;left:12px;top:-2px;font:600 56px/1 var(--display);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:600 15px/1.2 var(--body);padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.chip{font:600 15px/1.2 var(--body);padding:10px 14px;border-radius:24px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left;transition:background .15s}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button{font:600 15px/1 var(--body);border-radius:10px;padding:13px 16px;cursor:pointer;border:1px solid var(--accent)}
-.primary{background:var(--accent);color:var(--accent-ink)}
+button{font:600 16px/1 var(--body);border-radius:14px;padding:15px 18px;cursor:pointer;border:1px solid var(--accent)}
+.primary{background:linear-gradient(135deg,var(--accent),#3B3566);border:0;color:#fff;box-shadow:0 8px 20px rgba(91,75,138,.3)}
 .ghost{background:transparent;color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .check{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
-.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
-.deepbox{background:var(--goldbg);border:1px solid var(--gold);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.deepbox .lbl{color:var(--gold)}
-.time{font:700 13px/1 var(--body);padding:6px 10px;border-radius:20px;background:var(--soft);color:var(--accent);align-self:flex-start}
+.check input{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.s3 .check input{accent-color:#F0C98A}
+.deepbox{background:var(--goldbg);border:1px dashed var(--gold);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
-.scale button{padding:10px 0;font:600 15px/1 var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px}
+.scale button{padding:11px 0;font:600 15px/1 var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px}
 .scale button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-.cele{background:var(--accent);color:var(--accent-ink);border:0;text-align:center;align-items:center}
-.cele .big{font:600 44px/1 var(--display)}
+.cele{position:relative;overflow:hidden;background:linear-gradient(160deg,#1E2440,#352F63 60%,#7E4E3A);color:#F3F0FA;border:0;text-align:center;align-items:center;padding:28px 20px}
+.stamp{width:110px;height:110px;border-radius:50%;border:3px dashed #F0C98A;display:grid;place-items:center;font:600 44px/1 var(--display);color:#F0C98A;transform:rotate(-8deg);animation:stamp .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes stamp{from{transform:scale(1.8) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.cele h2{color:#fff}
+.cele .big{display:none}
 .pop{animation:pop .45s cubic-bezier(.2,.8,.2,1.2)}
-@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.evlist{display:flex;flex-direction:column;gap:6px;font-size:15px}
-.evlist p{padding-left:22px;position:relative}
-.evlist p:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
-a.btn{display:inline-block;text-decoration:none;font:600 15px/1 var(--body);border-radius:10px;padding:13px 16px;background:#1F7A4D;color:#fff}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.evlist{display:flex;flex-direction:column;gap:8px;font-size:15px}
+.evlist p{padding:10px 12px 10px 38px;position:relative;background:var(--soft);border-radius:12px}
+.evlist p:before{content:"✓";position:absolute;left:14px;top:9px;color:var(--accent);font-weight:700}
 .moves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.moves div{background:var(--soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.moves div{background:var(--soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
 .moves b{font:600 18px/1.1 var(--display);color:var(--accent)}
 .moves span{font-size:13px;line-height:1.25;color:var(--muted)}
+a.btn{display:inline-block;text-decoration:none;font:600 15px/1 var(--body);border-radius:14px;padding:14px 18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -150,10 +181,12 @@ function render(){
   const stones=DIAS.map((x,i)=>{const r=S.dias[i];const cls=feito(i)?(r.fundo?"deep":"done"):"";
      return `<button class="stone ${cls} ${i===hojeIdx?"today":""}" aria-current="${S.cur===i}" data-i="${i}" aria-label="${x.d}${feito(i)?", concluído":""}"><b>${feito(i)?(r.fundo?"★":"✓"):"·"}</b>${x.ab}</button>`;}).join("")+
      `<button class="stone meet" aria-current="${S.cur===6}" data-i="6" style="cursor:pointer"><b>◆</b>Qui</button>`;
-  let h=`<div class="card hero"><span class="k" id="hk"></span>
-    <div class="stats"><div class="stat"><b>${st.done}/6</b><span>treinos feitos</span></div><div class="stat"><b>${st.ev}</b><span>evidências de filho</span></div><div class="stat"><b>${st.fundo}</b><span>treinos extras</span></div></div></div>
-    <div class="trail">${stones}</div>
-    <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>7 min</span><span><i class="dot" style="background:var(--gold)"></i>15 min (extra)</span><span><i class="dot" style="background:var(--deep)"></i>Quinta: encontro</span>${hojeIdx>=0?`<span>Contorno dourado: hoje</span>`:""}</div>`;
+  const C=2*Math.PI*44, pct=st.done/6;
+  let h=`<div class="hero"><div class="hero-in"><div><span class="k" id="hk"></span><h1 class="ht">Cura das feridas</h1><p class="hs">Semana 3 · Em lugar da vergonha, dupla honra.</p></div>
+    <div class="ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" stroke="rgba(255,255,255,.15)" stroke-width="9" fill="none"/><circle cx="52" cy="52" r="44" stroke="url(#rg)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C7B8FF"/><stop offset="1" stop-color="#F0C98A"/></linearGradient></defs></svg><div class="rv"><div><b>${st.done}/6</b><span>TREINOS</span></div></div></div></div>
+    <div class="stats"><div class="stat"><b>${st.ev}</b><span>evidências<br>de filho</span></div><div class="stat"><b>${st.fundo}</b><span>treinos<br>extras</span></div></div></div>
+    <div class="trail"><div class="rail"><span style="width:${pct*100}%"></span></div>${stones}</div>
+    <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>treino feito</span><span><i class="dot" style="background:var(--gold)"></i>com treino extra</span><span><i class="dot" style="background:var(--deep)"></i>quinta: encontro</span></div>`;
   if(S.cur<6) h+=dayView(S.cur); else h+=closeView(st);
   h+=reminderView();
   v.innerHTML=h;
@@ -167,21 +200,21 @@ function dayView(i){
   const x=DIAS[i], r=D(i);
   const late=hojeIdx>=0&&i<hojeIdx&&!feito(i)?`<p class="small muted">Perdeu esse treino? Faça agora. Aqui não tem atraso: tem graça.</p>`:"";
   if(feito(i)){
-    return `<div class="card cele pop"><span class="big">${r.fundo?"★":"✓"}</span><h2 style="color:inherit">Treino de ${x.d.toLowerCase()} feito</h2>
+    return `<div class="card cele pop"><div class="stamp">${r.fundo?"★":"✓"}</div><h2>Treino de ${x.d.toLowerCase()} feito</h2>
       <p>${r.A?"+1 evidência de filho. ":""}${r.fundo?"Você fez o treino extra. ":""}${i<5?"O músculo cresce no descanso e na constância. Amanhã tem mais.":"Agora feche a semana e prepare o que levar para quinta."}</p>
       <button class="ghost" style="background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)" id="nxt">${i<5?"Ir para "+DIAS[i+1].d:"Fechar a semana"}</button>
       <button class="ghost" style="color:inherit;border-color:transparent" id="rev">Editar as respostas deste dia</button></div>`;
   }
   const ok1=r.L, ok2=r.op.length&&r.DC;
-  return `${late}<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">${i===hojeIdx?"Vamos ao treino de hoje":"Treino de "+x.d.toLowerCase()}</span><span class="time">7 min</span></div><h2>${x.t}</h2>
-   <div class="step ${ok1?"ok":""}"><div class="ic">1</div><div class="sb"><span class="lbl">Estar · 2 min</span><p class="ref">${x.ler}</p><p class="muted small">${x.dica}</p>
-     <p class="small">Depois de ler, fique um minuto em silêncio com esta frase:</p><p class="decl" style="font-size:18px">“${x.frase}”</p>
+  return `${late}<div class="day"><div class="dayhead"><span class="eyb">${i===hojeIdx?"Vamos ao treino de hoje":"Treino de "+x.d.toLowerCase()}</span><h2>${x.t}</h2><span class="time">7 minutos · 3 exercícios</span></div>
+   <div class="step s1 ${ok1?"ok":""}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 19a5 5 0 0 1 10 0"/><path d="M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2"/></svg></div><div class="sb"><span class="lbl">Estar · 2 min</span><p class="ref">${x.ler}</p><p class="muted small">${x.dica}</p>
+     <p class="small">Depois de ler, fique um minuto em silêncio com esta frase:</p><p class="decl">${x.frase}</p>
      <label class="check"><input type="checkbox" data-c="L" ${r.L?"checked":""}> Li e fiquei um minuto com o Pai</label></div></div>
-   <div class="step ${ok2?"ok":""}"><div class="ic">2</div><div class="sb"><span class="lbl">Tornar-se · 3 min</span><p><b>${x.q}</b></p><p class="small muted">${x.multi?"Toque em todas que se aplicam.":"Toque em uma."}</p>
+   <div class="step s2 ${ok2?"ok":""}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><div class="sb"><span class="lbl">Tornar-se · 3 min</span><p><b>${x.q}</b></p><p class="small muted">${x.multi?"Toque em todas que se aplicam.":"Toque em uma."}</p>
      <div class="chips">${x.op.map((o,k)=>`<button type="button" class="chip" aria-pressed="${r.op.includes(o)}" data-o="${k}">${o}</button>`).join("")}</div>
      <p class="small">${x.qt} <span class="muted">(opcional)</span></p><textarea id="txt" aria-label="${esc(x.qt)}">${esc(r.txt)}</textarea>
      <p class="small">Agora declare em voz alta:</p><p class="decl">${x.decl}</p><label class="check"><input type="checkbox" data-c="DC" ${r.DC?"checked":""}> Declarei em voz alta</label></div></div>
-   <div class="step ${r.A?"ok":""}"><div class="ic">3</div><div class="sb"><span class="lbl">Fazer · 2 min para decidir</span><p>${x.agir}</p><label class="check"><input type="checkbox" data-c="A" ${r.A?"checked":""}> Fiz (ou vou fazer hoje)</label></div></div>
+   <div class="step s3 ${r.A?"ok":""}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div><div class="sb"><span class="lbl">Fazer · a missão de hoje</span><p>${x.agir}</p><label class="check"><input type="checkbox" data-c="A" ${r.A?"checked":""}> Fiz (ou vou fazer hoje)</label></div></div>
    <div class="deepbox"><div class="row" style="justify-content:space-between"><span class="lbl">Treino extra · +8 min</span><span class="small muted">opcional</span></div><p><b>${x.fundo.ler}</b> ${x.fundo.fazer}</p><textarea id="ftxt" aria-label="Aprofundar">${esc(r.ftxt)}</textarea></div>
    <div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Como foi o treino de hoje?</span><div class="chips">${TRAVAS.map((tv,k)=>`<button type="button" class="chip" aria-pressed="${r.trava===tv}" data-t="${k}">${tv}</button>`).join("")}</div></div>
    <button class="primary" id="fim" ${(ok1&&ok2)?"":"disabled"}>Concluir o treino de ${x.d.toLowerCase()}</button>
