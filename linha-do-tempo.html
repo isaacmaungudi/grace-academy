@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do Tempo das Feridas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Grace Academy: verde de carvalho, ouro discreto, papel frio. Layout: coluna única, linha do tempo no topo, momentos em cartões */
+  --paper:#F1F4EF; --surface:#FFFFFF; --ink:#17221C; --muted:#56655D; --line:#D5DDD6;
+  --accent:#2E5B45; --accent-ink:#FFFFFF; --deep:#14241C; --gold:#A97B22; --goldbg:#F6EBD3; --soft:#E3ECE5; --wound:#B4472F;
+  --display:"Fraunces", Georgia, serif; --body:"Source Sans 3", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; --wound:#E2826B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1813; --surface:#1A2620; --ink:#E8EEEA; --muted:#9EAEA5; --line:#2E3C34;
+  --accent:#7FBF9C; --accent-ink:#0F1612; --deep:#22332A; --gold:#D9AE57; --goldbg:#3A3020; --soft:#1F2C25; --wound:#E2826B; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--body)}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 72px;display:flex;flex-direction:column;gap:16px}
+.brand{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font:600 30px/1.1 var(--display);margin:6px 0 0;text-wrap:balance}
+h2{font:600 23px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 19px/1.25 var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.care{background:var(--goldbg);border:1px solid var(--gold);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.lbl{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.steps div{background:var(--soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.steps b{font:600 18px/1.1 var(--display);color:var(--accent)}
+.steps span{font-size:13px;line-height:1.25;color:var(--muted)}
+input[type=text],textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px/1.2 var(--body);padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button{font:600 15px/1 var(--body);border-radius:10px;padding:13px 16px;cursor:pointer;border:1px solid var(--accent)}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--accent)}
+.link{background:none;border:0;padding:4px 0;color:var(--accent);text-decoration:underline;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.peso{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.peso button{padding:10px 0;font:600 16px/1 var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px}
+.peso button[aria-pressed="true"]{background:var(--wound);border-color:var(--wound);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+/* timeline */
+.tl{position:relative;padding:18px 4px 6px;overflow-x:auto}
+.tl .axis{position:absolute;left:10px;right:10px;top:50px;height:3px;background:var(--line);border-radius:3px}
+.tl .pts{position:relative;display:flex;justify-content:space-between;min-width:100%;gap:6px}
+.pt{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;flex:1;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
+.dot{border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--display);color:#fff;transition:transform .3s}
+.dot.open{background:var(--wound)}
+.dot.true{background:var(--gold)}
+.dot.given{background:var(--accent)}
+.pt .ph{font-size:12px;color:var(--muted);text-align:center;line-height:1.2}
+.pt .tt{font-size:13px;text-align:center;line-height:1.2;max-width:96px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mo{border-left:5px solid var(--wound)}
+.mo.true{border-left-color:var(--gold)} .mo.given{border-left-color:var(--accent)}
+.lie{font:600 19px/1.3 var(--display);color:var(--wound)}
+.truth{font:600 19px/1.3 var(--display);background:var(--soft);border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px}
+.ref{font-size:14px;color:var(--muted)}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.pat{display:flex;flex-direction:column;gap:6px}
+.pat p{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hero{background:var(--deep);color:#EEF2EC;border:0}
+.hero .muted{color:#B3C2B9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font:600 26px/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#B3C2B9;line-height:1.2;display:block}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand">Grace Academy · Temporada 1</div>
+    <h1>Linha do Tempo das Feridas</h1>
+    <p class="muted">Nomeie, desmascare e substitua. A graça não muda o que aconteceu, mas muda o que você concluiu sobre você.</p>
+  </header>
+  <section id="view" style="display:flex;flex-direction:column;gap:16px"></section>
+</main>
+<script>
+const FASES=["Infância","Adolescência","Juventude","Vida adulta","Recente"];
+const TIPOS={rej:"Rejeição",des:"Desvalorização",cul:"Culpa e vergonha",out:"Outra"};
+const CONC=[
+ {t:"Eu não sou desejado",v:"Vocês foram escolhidos e aceitos no Amado.",r:"Efésios 1.4-6"},
+ {t:"Eu posso ser trocado",v:"Ainda que pai e mãe me abandonem, o Senhor me acolherá.",r:"Salmo 27.10"},
+ {t:"Eu não sou suficiente",v:"Vocês valem mais do que muitos pardais.",r:"Mateus 10.29-31"},
+ {t:"Eu valho o que faço",v:"Este é o meu Filho amado, em quem me agrado.",r:"Mateus 3.17"},
+ {t:"Eu sou errado",v:"Já não há condenação para os que estão em Cristo.",r:"Romanos 8.1"},
+ {t:"Eu preciso esconder quem sou",v:"Em lugar da vossa vergonha, tereis dupla honra.",r:"Isaías 61.7"},
+ {t:"Eu estou sozinho",v:"Nunca te deixarei, jamais te abandonarei.",r:"Hebreus 13.5"},
+ {t:"Não posso confiar em ninguém",v:"Perto está o Senhor dos que têm o coração quebrantado.",r:"Salmo 34.18"}
+];
+const HOJE=["Me comparo","Busco agradar","Controlo tudo","Desconfio das pessoas","Me escondo","Me cobro demais","Desisto no meio","Evito me expor","Tenho ciúme","Me isolo"];
+let S={m:[],ok:false};try{S=Object.assign(S,JSON.parse(localStorage.getItem("ga_linha")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("ga_linha",JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let open=null, adding=false, draft={};
+function status(m){return m.entregue?"given":(m.conc&&(m.verdade||m.vref))?"true":"open";}
+function render(){
+  const v=$("#view");
+  if(!S.ok){
+    v.innerHTML=`<div class="card"><span class="lbl">Antes de começar</span><h2>Você não precisa reviver a dor. Só dar nome a ela.</h2>
+     <p>Feridas antigas viram lentes: através delas a gente passa a interpretar quem é. Esta ferramenta ajuda você a encontrar essas lentes e trocar a mentira pela verdade de Deus.</p>
+     <div class="steps"><div><b>Nomeie</b><span>de 3 a 5 momentos que marcaram você</span></div><div><b>Desmascare</b><span>o que você concluiu sobre si naquele dia</span></div><div><b>Substitua</b><span>pela verdade de Deus, e entregue</span></div></div>
+     <p class="small">Faça num momento calmo, sem pressa. Pode parar e continuar depois: fica tudo salvo.</p>
+     <div class="care"><b>Cuidados</b><span>Tudo o que você escreve fica só neste celular. Ninguém vê, nem o Isaac.</span><span>Se uma lembrança trouxer muita dor, pare, respire, ore, e procure o Isaac ou alguém de confiança para conversar.</span><span>Se você estiver em sofrimento intenso ou pensando em se machucar, ligue <b>188</b> (CVV, 24 horas, gratuito) ou procure ajuda profissional.</span></div>
+     <button class="primary" id="go">Começar</button></div>`;
+    $("#go").onclick=()=>{S.ok=true;save();render();};return;
+  }
+  const ms=S.m.slice().sort((a,b)=>FASES.indexOf(a.fase)-FASES.indexOf(b.fase));
+  const nTrue=ms.filter(m=>status(m)!=="open").length, nGiven=ms.filter(m=>m.entregue).length;
+  let h="";
+  if(ms.length){
+    h+=`<div class="card hero"><span class="lbl" style="color:#E9C77A">A sua linha do tempo</span>
+      <div class="stats"><div class="stat"><b>${ms.length}</b><span>momentos nomeados</span></div><div class="stat"><b>${nTrue}</b><span>mentiras substituídas</span></div><div class="stat"><b>${nGiven}</b><span>entregues a Deus</span></div></div></div>
+      <div class="card"><div class="tl"><div class="axis"></div><div class="pts">${ms.map(m=>{const sz=22+(m.peso||3)*7;return `<button class="pt" data-id="${m.id}" aria-label="${esc(m.titulo)}"><span style="height:66px;display:flex;align-items:center"><span class="dot ${status(m)}" style="width:${sz}px;height:${sz}px">${m.peso||""}</span></span><span class="ph">${m.fase}</span><span class="tt">${esc(m.titulo)}</span></button>`}).join("")}</div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--wound)"></i>ferida aberta</span><span><i class="sw" style="background:var(--gold)"></i>verdade no lugar</span><span><i class="sw" style="background:var(--accent)"></i>entregue a Deus</span><span>Tamanho: o peso hoje</span></div></div>`;
+  }
+  h+=ms.map(m=>momento(m)).join("");
+  if(adding) h+=form();
+  else h+=`<button class="primary" id="add">${ms.length?"Adicionar outro momento":"Adicionar o primeiro momento"}</button>${ms.length<3?`<p class="small muted">Sugestão: comece pelo momento mais leve. O ideal são de 3 a 5 momentos.</p>`:""}`;
+  if(ms.length>=2) h+=padroes(ms);
+  if(ms.length) h+=`<div class="card"><span class="lbl">Guardar</span><p class="small">Copie a sua linha do tempo para as suas anotações ou para o caderno.</p><div class="row"><button class="ghost" id="cp">Copiar a minha linha do tempo</button><span class="small muted" id="cpok" role="status"></span></div></div>
+    <div class="care"><span>Se algo pesou demais, converse com o Isaac ou com alguém de confiança. Em sofrimento intenso, ligue <b>188</b> (CVV).</span></div>`;
+  v.innerHTML=h; bind();
+}
+function momento(m){
+  const st=status(m), isOpen=open===m.id;
+  const c=CONC.find(x=>x.t===m.conc);
+  let h=`<div class="card mo ${st}" id="m_${m.id}"><div class="row" style="justify-content:space-between"><span class="lbl">${m.fase} · ${TIPOS[m.tipo]||""}</span><button class="link" data-tog="${m.id}">${isOpen?"Fechar":"Abrir"}</button></div>
+    <h3>${esc(m.titulo)}</h3>`;
+  if(m.conc) h+=`<p class="small muted">A mentira que eu concluí</p><p class="lie">“${esc(m.conc==="Outra"?m.concTxt:m.conc)}”</p>`;
+  if(m.vref||m.verdade) h+=`<p class="small muted">A verdade de Deus</p><p class="truth">${m.verdade?esc(m.verdade):"“"+c.v+"”"}</p>${c?`<p class="ref">${c.r}</p>`:""}`;
+  if(m.entregue) h+=`<p class="small" style="color:var(--accent);font-weight:700">Entregue a Deus em ${m.entregue}</p>`;
+  if(!isOpen) return h+`</div>`;
+  h+=`<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px">
+    <span class="lbl">Desmascare · naquele dia, eu concluí que...</span>
+    <div class="chips">${CONC.map((x,k)=>`<button type="button" class="chip" aria-pressed="${m.conc===x.t}" data-conc="${k}">${x.t}</button>`).join("")}<button type="button" class="chip" aria-pressed="${m.conc==="Outra"}" data-conc="o">Outra</button></div>
+    ${m.conc==="Outra"?`<input type="text" id="ctxt" placeholder="Eu sou..." value="${esc(m.concTxt)}">`:""}
+    <span class="lbl">Como isso aparece hoje?</span>
+    <div class="chips">${HOJE.map((x,k)=>`<button type="button" class="chip" aria-pressed="${(m.hoje||[]).includes(x)}" data-hoje="${k}">${x}</button>`).join("")}</div>
+    ${m.conc?`<span class="lbl">Substitua · a verdade de Deus</span>${c?`<p class="truth">“${c.v}”</p><p class="ref">${c.r}</p>`:""}
+    <label class="small" for="ver">Escreva com as suas palavras: “Em Cristo, eu sou...”</label><textarea id="ver">${esc(m.verdade)}</textarea>`:""}
+    ${m.conc?`<label class="check"><input type="checkbox" id="ent" ${m.entregue?"checked":""}> Orei e entreguei este momento a Deus</label><p class="small muted">Uma oração simples: “Pai, eu te entrego este dia. Eu abandono a conclusão de que ${esc((m.conc==="Outra"?m.concTxt:m.conc)||"").toLowerCase()}. Eu recebo a tua verdade.”</p>`:""}
+    <span class="lbl">Peso hoje</span><div class="peso">${[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="${m.peso===n}" data-peso="${n}">${n}</button>`).join("")}</div><div class="ends"><span>Já não pesa</span><span>Pesa muito</span></div>
+    ${m.peso0&&m.peso0!==m.peso?`<p class="small"><b>Quando você nomeou: ${m.peso0} · Hoje: ${m.peso}</b>${m.peso<m.peso0?" · Deus está curando.":""}</p>`:""}
+    <button class="link" data-del="${m.id}" style="align-self:flex-start;color:var(--muted)">Remover este momento</button></div>`;
+  return h+`</div>`;
+}
+function form(){
+  return `<div class="card"><span class="lbl">Nomeie · um momento</span>
+   <p class="small">Quando foi?</p><div class="chips">${FASES.map((f,k)=>`<button type="button" class="chip" aria-pressed="${draft.fase===f}" data-fase="${k}">${f}</button>`).join("")}</div>
+   <label class="small" for="tit">O que aconteceu? Uma linha só, sem detalhes.</label><input type="text" id="tit" maxlength="80" placeholder="Ex.: meu pai viajou e levou só a minha irmã" value="${esc(draft.titulo)}">
+   <p class="small">Que ferida esse momento deixou?</p><div class="chips">${Object.keys(TIPOS).map(k=>`<button type="button" class="chip" aria-pressed="${draft.tipo===k}" data-tipo="${k}">${TIPOS[k]}</button>`).join("")}</div>
+   <p class="small">Quanto isso ainda pesa hoje?</p><div class="peso">${[1,2,3,4,5].map(n=>`<button type="button" aria-pressed="${draft.peso===n}" data-dpeso="${n}">${n}</button>`).join("")}</div><div class="ends"><span>Quase nada</span><span>Muito</span></div>
+   <div class="row"><button class="primary" id="savem" ${draft.fase&&draft.tipo&&draft.peso?"":"disabled"}>Salvar e desmascarar</button><button class="ghost" id="cancel">Cancelar</button></div></div>`;
+}
+function padroes(ms){
+  const t={},hj={};ms.forEach(m=>{t[m.tipo]=(t[m.tipo]||0)+1;(m.hoje||[]).forEach(x=>hj[x]=(hj[x]||0)+1)});
+  const tt=Object.entries(t).sort((a,b)=>b[1]-a[1]), hh=Object.entries(hj).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return `<div class="card"><span class="lbl">O padrão que se repete</span>
+    <div class="pat">${tt.map(([k,n])=>`<p><span>${TIPOS[k]}</span><b>${n} ${n>1?"momentos":"momento"}</b></p>`).join("")}</div>
+    ${hh.length?`<p class="small">Como isso aparece hoje, com mais frequência: <b>${hh.map(x=>x[0].toLowerCase()).join(", ")}</b>.</p>`:""}
+    <p class="small muted">Quando a mesma ferida aparece em fases diferentes da vida, ela costuma ser a lente principal. É por ela que vale começar a oração e o treino.</p></div>`;
+}
+function bind(){
+  const a=$("#add");if(a)a.onclick=()=>{adding=true;draft={};render();$("#tit").scrollIntoView({behavior:"smooth",block:"center"});};
+  document.querySelectorAll("[data-fase]").forEach(b=>b.onclick=()=>{draft.titulo=$("#tit").value;draft.fase=FASES[+b.dataset.fase];render();});
+  document.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{draft.titulo=$("#tit").value;draft.tipo=b.dataset.tipo;render();});
+  document.querySelectorAll("[data-dpeso]").forEach(b=>b.onclick=()=>{draft.titulo=$("#tit").value;draft.peso=+b.dataset.dpeso;render();});
+  const sv=$("#savem");if(sv)sv.onclick=()=>{const t=$("#tit").value.trim();if(!t){$("#tit").focus();return;}
+    const m={id:Date.now().toString(36),fase:draft.fase,titulo:t,tipo:draft.tipo,peso:draft.peso,peso0:draft.peso,hoje:[]};S.m.push(m);save();adding=false;open=m.id;render();document.getElementById("m_"+m.id).scrollIntoView({behavior:"smooth"});};
+  const cc=$("#cancel");if(cc)cc.onclick=()=>{adding=false;render();};
+  document.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{open=open===b.dataset.tog?null:b.dataset.tog;render();});
+  document.querySelectorAll(".pt").forEach(b=>b.onclick=()=>{open=b.dataset.id;render();document.getElementById("m_"+open).scrollIntoView({behavior:"smooth"});});
+  const m=S.m.find(x=>x.id===open);
+  if(m){
+    document.querySelectorAll("[data-conc]").forEach(b=>b.onclick=()=>{m.conc=b.dataset.conc==="o"?"Outra":CONC[+b.dataset.conc].t;m.vref=m.conc!=="Outra";save();render();});
+    const ct=$("#ctxt");if(ct)ct.oninput=()=>{m.concTxt=ct.value;save();};
+    document.querySelectorAll("[data-hoje]").forEach(b=>b.onclick=()=>{const x=HOJE[+b.dataset.hoje];m.hoje=(m.hoje||[]).includes(x)?m.hoje.filter(z=>z!==x):(m.hoje||[]).concat(x);save();render();});
+    const vr=$("#ver");if(vr)vr.oninput=()=>{m.verdade=vr.value;save();};
+    const en=$("#ent");if(en)en.onchange=()=>{m.entregue=en.checked?new Date().toLocaleDateString("pt-BR"):null;save();render();};
+    document.querySelectorAll("[data-peso]").forEach(b=>b.onclick=()=>{m.peso=+b.dataset.peso;save();render();});
+    const dl=document.querySelector("[data-del]");if(dl)dl.onclick=()=>{S.m=S.m.filter(x=>x.id!==m.id);open=null;save();render();};
+  }
+  const cp=$("#cp");if(cp)cp.onclick=async()=>{
+    const txt="Linha do Tempo das Feridas\n\n"+S.m.slice().sort((a,b)=>FASES.indexOf(a.fase)-FASES.indexOf(b.fase)).map(m=>{const c=CONC.find(x=>x.t===m.conc);
+      return `${m.fase} · ${m.titulo}\nFerida: ${TIPOS[m.tipo]} · Peso hoje: ${m.peso}/5\nMentira: ${m.conc==="Outra"?m.concTxt||"":m.conc||"-"}\nVerdade: ${m.verdade||(c?c.v+" ("+c.r+")":"-")}${m.entregue?"\nEntregue a Deus em "+m.entregue:""}`;}).join("\n\n");
+    try{await navigator.clipboard.writeText(txt);$("#cpok").textContent="Copiado.";}catch(e){$("#cpok").textContent="Não deu para copiar aqui.";}};
+}
+render();
+</script>
+</body>
+</html>
