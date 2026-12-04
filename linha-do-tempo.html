@@ -138,8 +138,7 @@ function render(){
   if(adding) h+=form();
   else h+=`<button class="primary" id="add">${ms.length?"Adicionar outro momento":"Adicionar o primeiro momento"}</button>${ms.length<3?`<p class="small muted">Sugestão: comece pelo momento mais leve. O ideal são de 3 a 5 momentos.</p>`:""}`;
   if(ms.length>=2) h+=padroes(ms);
-  if(ms.length) h+=`<div class="card"><span class="lbl">Guardar</span><p class="small">Copie a sua linha do tempo para as suas anotações ou para o caderno.</p><div class="row"><button class="ghost" id="cp">Copiar a minha linha do tempo</button><span class="small muted" id="cpok" role="status"></span></div></div>
-    <div class="care"><span>Se algo pesou demais, converse com o Isaac ou com alguém de confiança. Em sofrimento intenso, ligue <b>188</b> (CVV).</span></div>`;
+  if(ms.length) h+=`<div class="card"><span class="lbl">Guardar</span><p class="small">Copie a sua linha do tempo para as suas anotações ou para o caderno.</p><div class="row"><button class="ghost" id="cp">Copiar a minha linha do tempo</button><span class="small muted" id="cpok" role="status"></span></div></div>`;
   v.innerHTML=h; bind();
 }
 function momento(m){
